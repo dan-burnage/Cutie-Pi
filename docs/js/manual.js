@@ -52,15 +52,16 @@
   }
 
   document.querySelectorAll(".copy").forEach(function (button) {
+    button.setAttribute("aria-label", "Copy");
     button.addEventListener("click", function () {
       var code = button.closest(".snippet").querySelector("code");
       var text = code.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "");
       var done = function () {
-        button.textContent = "Copied";
         button.classList.add("done");
+        button.setAttribute("aria-label", "Copied");
         window.setTimeout(function () {
-          button.textContent = "Copy";
           button.classList.remove("done");
+          button.setAttribute("aria-label", "Copy");
         }, 1500);
       };
       var fallback = function () {
@@ -84,7 +85,7 @@
         var selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        button.textContent = "Selected";
+        button.setAttribute("aria-label", "Selected");
       });
     });
   });
@@ -109,31 +110,38 @@
   var CX = 100, CZ = 75;
 
   var GEO = {
-    frameS: { w: FW, d: FB, h: 16, fill: "#f3e2c6" },
-    frameN: { w: FW, d: FB, h: 16, fill: "#f3e2c6" },
-    frameW: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0" },
-    frameE: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0" },
-    screen: { w: SW, d: SD, h: SH, fill: "#1c1c1c" },
-    pi: { w: PW, d: PD, h: PH, fill: "#2a7a44" },
-    chip: { w: 16, d: 16, h: 1.5, fill: "#d9dce2" },
-    header: { w: 52, d: 5.5, h: 3, fill: "#1a1a1a" },
+    frameS: { w: FW, d: FB, h: 16, fill: "#f3e2c6", kind: "railX" },
+    frameN: { w: FW, d: FB, h: 16, fill: "#f3e2c6", kind: "railX" },
+    frameW: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0", kind: "railZ" },
+    frameE: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0", kind: "railZ" },
+    glass: { w: FW - FB * 2 + 4, d: FD - FB * 2 + 4, h: 1.1, fill: "#d7e7f3" },
+    screen: { w: SW, d: SD, h: SH, fill: "#1b1d1c" },
+    socket: { w: 50.8, d: 5.4, h: 2.2, fill: "#141414" },
+    pi: { w: PW, d: PD, h: PH, fill: "#1f7a3a" },
+    chip: { w: 14, d: 14, h: 1.15, fill: "#d5d8de" },
+    header: { w: 50.8, d: 5.1, h: 2.5, fill: "#161616" },
+    portHdmi: { w: 7.5, d: 3.2, h: 3.1, fill: "#1a1a1a" },
+    portUsb: { w: 6.6, d: 3.3, h: 2.5, fill: "#1a1a1a" },
+    portPwr: { w: 6.6, d: 3.3, h: 2.5, fill: "#1a1a1a" },
     foam: { w: FOAM.w, d: FOAM.d, h: FOAM.h, fill: "#242424", hole: true },
-    back: { w: BACK.w, d: BACK.d, h: BACK.h, fill: "#f4f0e6", hole: true },
-    tabL: { w: 8, d: 16, h: 12, fill: "#c5c9cf" },
-    tabR: { w: 8, d: 16, h: 12, fill: "#c5c9cf" },
-    card: { w: 16, d: 12, h: 1.4, fill: "#1a1a1a" },
-    wood: { w: 128, d: 82, h: 9, fill: "#d0a06a" },
-    hammerH: { w: 7, d: 7, h: 34, fill: "#b5834a" },
-    hammerA: { w: 28, d: 11, h: 10, fill: "#d5d8de" },
-    phone: { w: 38, d: 8, h: 74, fill: "#161616" },
-    psu: { w: 32, d: 22, h: 18, fill: "#fbfbfb" }
+    back: { w: BACK.w, d: BACK.d, h: BACK.h, fill: "#f3efe6", hole: true },
+    tabL: { w: 3, d: 14, h: 11, fill: "#c5c9cf" },
+    tabR: { w: 3, d: 14, h: 11, fill: "#c5c9cf" },
+    card: { w: 15, d: 11, h: 1, fill: "#1a1a1a" },
+    wood: { w: 112, d: 74, h: 9, fill: "#c4894a" },
+    block: { w: 36, d: 11, h: 3, fill: "#f0d7ae" },
+    hammerH: { w: 6.5, d: 6.5, h: 26, fill: "#b5834a" },
+    hammerA: { w: 34, d: 12, h: 10, fill: "#e2e5eb" },
+    phone: { w: 34, d: 6.5, h: 68, fill: "#161616" },
+    psu: { w: 28, d: 20, h: 30, fill: "#fbfbfb" }
   };
 
   var IDS = Object.keys(GEO);
   var GOTO = {
-    frameS: "start", frameN: "start", frameW: "frame", frameE: "frame",
-    screen: "stripes", pi: "pins", chip: "pins", header: "pins",
-    wood: "pins", hammerA: "pins", hammerH: "pins",
+    frameS: "start", frameN: "start", frameW: "frame", frameE: "frame", glass: "frame",
+    screen: "stripes", socket: "join", pi: "pins", chip: "pins", header: "pins",
+    portHdmi: "pins", portUsb: "join", portPwr: "connect",
+    wood: "pins", block: "pins", hammerA: "pins", hammerH: "pins",
     card: "card", foam: "pieces", back: "frame", tabL: "frame", tabR: "frame",
     phone: "phone", psu: "connect"
   };
@@ -142,16 +150,22 @@
     frameN: "The birch frame",
     frameW: "The birch frame",
     frameE: "The birch frame",
+    glass: "The glass sits in the rebate. The drawing is not a cutting template.",
     screen: "The Inky screen. It may already show a picture.",
+    socket: "The socket on the screen. The long pins press in here.",
     pi: "Raspberry Pi Zero 2 W. Metal cover facing up.",
     chip: "The metal cover faces up.",
-    header: "Hammer header. Long pins point up.",
+    header: "Hammer header. Two rows, long pins pointing up.",
+    portHdmi: "Mini HDMI. Not used for this frame.",
+    portUsb: "The data socket. Not the one for power.",
+    portPwr: "Power. The lead goes in the socket marked PWR.",
     foam: "Black foam, with a hole a little larger than the Pi.",
     back: "The back board. The Pi is meant to poke through.",
     tabL: "Metal tabs. Fold these down last.",
     tabR: "Metal tabs. Fold these down last.",
     card: "The memory card. Blank until Imager writes it.",
-    wood: "A scrap of wood. The hammer never hits the pins.",
+    wood: "A firm bit of wood under the Pi.",
+    block: "A scrap on the pin tips, so the hammer never hits the metal.",
     hammerA: "Light taps along the row. Not a big swing.",
     hammerH: "Light taps along the row. Not a big swing.",
     phone: "A page in the phone browser, on the same Wi-Fi.",
@@ -196,43 +210,44 @@
 
   function layout(open) {
     var L = liftsOf(open);
-    var screen = {
-      x: screenX - L.screen * 8,
-      y: 12 + L.screen * 72,
-      z: screenZ,
-      op: 1
-    };
-    var pi = {
-      x: piX - L.pi * 14,
-      y: 22 + L.pi * 132,
-      z: piZ,
-      op: 1
-    };
-    var foam = {
-      x: (FW - FOAM.w) / 2 - L.foam * 4,
-      y: 32 + L.foam * 196,
-      z: (FD - FOAM.d) / 2,
-      op: 1
-    };
-    var back = {
-      x: (FW - BACK.w) / 2,
-      y: 42 + L.back * 258,
-      z: (FD - BACK.d) / 2,
-      op: 1
-    };
     return {
       frame: { x: 0, y: 0, z: 0, op: 1 },
-      screen: screen,
-      pi: pi,
-      foam: foam,
-      back: back
+      screen: {
+        x: screenX - L.screen * 48,
+        y: 10 + L.screen * 102,
+        z: screenZ,
+        op: 1
+      },
+      pi: {
+        x: piX - L.pi * 102,
+        y: 3 + L.pi * 186,
+        z: piZ,
+        op: 1
+      },
+      foam: {
+        x: (FW - FOAM.w) / 2 - L.foam * 22,
+        y: 1.6 + L.foam * 268,
+        z: (FD - FOAM.d) / 2,
+        op: 1
+      },
+      back: {
+        x: (FW - BACK.w) / 2 - L.back * 70,
+        y: 0.5 + L.back * 358,
+        z: (FD - BACK.d) / 2,
+        op: 1
+      }
     };
+  }
+
+  function sceneFace(pose) {
+    return pose === "stripes" || pose === "photo" || pose === "phone" || pose === "stuck" || pose === "copies"
+      ? "front" : "back";
   }
 
   function blank() {
     var part = { x: 0, y: 0, z: 0, op: 0 };
     var s = {
-      yaw: 0, labels: 0, mode: "photo",
+      yaw: 0, labels: 0, mode: "photo", face: "back",
       headerGap: 0, cardNudge: 0, cardOp: 0, cable: 0,
       phoneOp: 0, hammerOp: 0, woodOp: 0, bob: 0
     };
@@ -247,38 +262,68 @@
     s.frameN = { x: f.x, y: f.y, z: f.z + FD - FB, op: f.op };
     s.frameW = { x: f.x, y: f.y, z: f.z + FB, op: f.op };
     s.frameE = { x: f.x + FW - FB, y: f.y, z: f.z + FB, op: f.op };
+    s.glass = {
+      x: f.x + FB - 2,
+      y: f.y + 1.5,
+      z: f.z + FB - 2,
+      op: f.op > 0.04 ? Math.min(0.78, f.op) : 0
+    };
     s.header = {
       x: s.pi.x + 7,
       y: s.pi.y + PH + (s.headerGap || 0),
-      z: s.pi.z + 2,
+      z: s.pi.z + 2.2,
       op: s.pi.op
     };
-    s.chip = { x: s.pi.x + 26, y: s.pi.y + PH, z: s.pi.z + 8, op: s.pi.op };
+    s.chip = { x: s.pi.x + 30, y: s.pi.y + PH, z: s.pi.z + 10, op: s.pi.op };
+    var zEdge = s.pi.z + PD - 1.2;
+    s.portHdmi = { x: s.pi.x + 2, y: s.pi.y + 1.4, z: zEdge, op: s.pi.op };
+    s.portUsb = { x: s.pi.x + 15, y: s.pi.y + 1.7, z: zEdge, op: s.pi.op };
+    s.portPwr = { x: s.pi.x + 28, y: s.pi.y + 1.7, z: zEdge, op: s.pi.op };
     s.card = {
-      x: s.pi.x - 2 + (s.cardNudge || 0),
-      y: s.pi.y + 2,
-      z: s.pi.z + 9,
+      x: s.pi.x - 5 + (s.cardNudge || 0),
+      y: s.pi.y + 2.1,
+      z: s.pi.z + 11,
       op: s.cardOp || 0
     };
-    s.tabL = { x: s.back.x - 2, y: s.back.y + 1, z: s.back.z + 36, op: s.back.op };
-    s.tabR = { x: s.back.x + BACK.w - 8, y: s.back.y + 1, z: s.back.z + 36, op: s.back.op };
-    s.wood = { x: 40, y: 0, z: 26, op: s.woodOp || 0 };
+    s.socket = {
+      x: s.screen.x + (piX - screenX) + 7,
+      y: s.screen.y + SH,
+      z: s.screen.z + (piZ - screenZ) + 2.2,
+      op: s.pi.op > 0.25 ? s.screen.op : 0
+    };
+    s.tabL = { x: s.back.x - 1, y: s.back.y + 0.3, z: s.back.z + 30, op: s.back.op };
+    s.tabR = { x: s.back.x + BACK.w - 2, y: s.back.y + 0.3, z: s.back.z + 30, op: s.back.op };
+    s.wood = { x: s.pi.x - 36, y: 0, z: s.pi.z - 24, op: s.woodOp || 0 };
+    var pinTop = s.header.y + GEO.header.h + 8.4;
+    s.block = {
+      x: s.header.x + 7,
+      y: pinTop,
+      z: s.header.z - 2.6,
+      op: s.hammerOp || 0
+    };
     var bob = s.bob || 0;
-    s.hammerH = {
-      x: s.pi.x + 16,
-      y: s.pi.y + PH + (s.headerGap || 0) + 14 + bob,
-      z: s.pi.z - 2,
-      op: s.hammerOp || 0
-    };
     s.hammerA = {
-      x: s.hammerH.x - 10,
-      y: s.hammerH.y + 34,
-      z: s.hammerH.z - 2,
+      x: s.block.x - 2,
+      y: s.block.y + GEO.block.h + bob,
+      z: s.block.z + 0.2,
       op: s.hammerOp || 0
     };
-    s.phone = { x: -86, y: 0, z: 18, op: s.phoneOp || 0 };
-    s.psu = { x: s.pi.x + PW + 40, y: 0, z: s.pi.z - 6, op: s.cable || 0 };
-    var packed = { yaw: s.yaw, labels: s.labels || 0, mode: s.mode, cable: s.cable || 0, parts: {} };
+    s.hammerH = {
+      x: s.hammerA.x + 14,
+      y: s.hammerA.y + GEO.hammerA.h - 1,
+      z: s.hammerA.z + 2.6,
+      op: s.hammerOp || 0
+    };
+    s.phone = { x: f.x - 58, y: 0, z: f.z + 28, op: s.phoneOp || 0 };
+    s.psu = {
+      x: s.pi.x + PW + 28,
+      y: 0,
+      z: s.pi.z + 4,
+      op: Math.max(s.cable || 0, s.psuOp || 0)
+    };
+    var packed = {
+      yaw: s.yaw, labels: s.labels || 0, mode: s.mode, face: s.face || "back", cable: s.cable || 0, parts: {}
+    };
     IDS.forEach(function (id) { packed.parts[id] = s[id]; });
     packed.pi = s.pi;
     return packed;
@@ -298,54 +343,59 @@
   function pose(name, t) {
     var s;
     if (name === "pins") {
-      var seat = ease(Math.min(1, t / 0.75));
-      s = adopt(0.2);
-      s.frame.op = 0.1;
-      s.screen.op = 0.14;
-      s.foam.op = 0.06;
-      s.back.op = 0.05;
-      s.pi = { x: 72, y: 9, z: 46, op: 1 };
-      s.headerGap = 32 * (1 - seat);
+      var seat = ease(Math.min(1, t / 0.72));
+      s = adopt(0);
+      s.frame.op = 0;
+      s.screen.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.pi = { x: 88, y: 10, z: 64, op: 1 };
+      s.headerGap = 22 * (1 - seat);
       s.woodOp = 1;
-      s.hammerOp = seat > 0.92 ? 0 : 1;
-      s.bob = reduce ? 0 : Math.sin(t * Math.PI * 5) * (1 - seat) * 8;
-      s.yaw = 0.28;
+      s.hammerOp = seat > 0.9 ? 0 : 1;
+      s.bob = reduce ? 0 : Math.sin(t * Math.PI * 5) * (1 - seat) * 4.5;
+      s.yaw = 0.08;
       s.mode = "blank";
     } else if (name === "join") {
-      var u = ease(clamp((t - 0.06) / 0.8));
-      var wide = layout(0.58);
-      s = adopt(0.58);
+      var u = ease(clamp((t - 0.04) / 0.78));
+      var lifted = layout(0.78);
+      var home = layout(0);
+      s = adopt(0);
       s.pi = {
-        x: mix(72, wide.pi.x, u),
-        y: mix(9, wide.pi.y, u),
-        z: mix(46, wide.pi.z, u),
+        x: mix(lifted.pi.x, home.pi.x, u),
+        y: mix(lifted.pi.y, home.screen.y + SH + 0.4, u),
+        z: mix(lifted.pi.z, home.pi.z, u),
         op: 1
       };
-      s.frame.op = mix(0.16, 1, u);
+      s.frame.op = mix(0.28, 1, u);
       s.screen.op = 1;
-      s.foam.op = mix(0.08, 0.45, u);
-      s.back.op = mix(0.06, 0.28, u);
-      s.woodOp = 1 - u;
-      s.cardNudge = -36;
-      s.cardOp = 0;
-      s.yaw = mix(0.28, -0.16, u);
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.yaw = mix(0.42, -0.08, u);
       s.mode = "photo";
     } else if (name === "card") {
-      s = adopt(0.58);
-      s.foam.op = 0.4;
-      s.back.op = 0.22;
-      s.cardNudge = mix(-36, 0, ease(clamp(t / 0.62)));
+      s = adopt(0);
+      s.frame.op = 0;
+      s.screen.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.pi = { x: 96, y: 8, z: 68, op: 1 };
+      s.cardNudge = mix(-32, 0, ease(clamp(t / 0.58)));
       s.cardOp = 1;
-      s.yaw = 0.46;
-      s.mode = "photo";
+      s.yaw = 0.42;
+      s.mode = "blank";
     } else if (name === "connect") {
-      s = adopt(0.58);
-      s.foam.op = 0.28;
-      s.back.op = 0.16;
-      s.cardOp = 1;
-      s.cable = ease(clamp(t / 0.5));
-      s.yaw = 0.62;
-      s.mode = "photo";
+      s = adopt(0);
+      s.frame.op = 0;
+      s.screen.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.pi = { x: 84, y: 8, z: 72, op: 1 };
+      s.cardOp = 0.9;
+      s.psuOp = 1;
+      s.cable = ease(clamp((t - 0.06) / 0.42));
+      s.yaw = 0.5;
+      s.mode = "blank";
     } else if (name === "frame") {
       var seq = {
         screen: 1 - ramp(t, 0.02, 0.26),
@@ -354,47 +404,65 @@
         back: 1 - ramp(t, 0.64, 0.92)
       };
       s = adopt(seq);
-      s.cardOp = 0.85;
-      s.labels = seq.back;
-      s.yaw = mix(0.12, 0.42, t);
+      s.labels = Math.max(seq.screen * 0.2, seq.back);
+      s.yaw = mix(-0.2, 0.28, t);
       s.mode = "photo";
     } else if (name === "pieces") {
-      s = adopt(0.9);
-      s.screen.op = 0.35;
-      s.pi.op = 0.2;
+      s = adopt({ screen: 0.2, pi: 0, foam: 1, back: 1 });
+      s.screen.op = 0.22;
+      s.pi.op = 0;
+      s.labels = 0;
       s.mode = "blank";
-      s.yaw = -0.58;
+      s.yaw = -0.48;
     } else if (name === "stripes") {
-      s = adopt(0.24);
-      s.foam.op = 0.2;
-      s.back.op = 0.12;
-      s.pi.op = 0.4;
-      s.cardOp = 0.3;
+      s = adopt(0);
+      s.pi.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
       s.mode = "stripes";
-      s.yaw = -0.04;
+      s.yaw = -0.18;
     } else if (name === "phone") {
-      s = adopt(0.34);
-      s.phoneOp = ease(clamp(t / 0.38));
-      s.cardOp = 0.45;
+      s = adopt(0);
+      s.pi.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.frame.op = 0.9;
+      s.phoneOp = Math.max(0.35, ease(clamp(t / 0.32)));
+      s.yaw = -0.62;
+      s.mode = "photo";
+    } else if (name === "intro") {
+      s = adopt(1);
+      s.labels = 1;
       s.yaw = -0.5;
       s.mode = "photo";
-    } else if (name === "intro" || name === "box") {
-      s = adopt(name === "intro" ? 1 : 0.9);
+    } else if (name === "box") {
+      s = adopt(0.94);
       s.labels = 1;
-      s.yaw = name === "intro" ? -0.62 : -0.36;
+      s.yaw = -0.28;
+      s.mode = "photo";
+    } else if (name === "library") {
+      s = adopt(0.22);
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.cardOp = 0.35;
+      s.yaw = -0.22;
       s.mode = "photo";
     } else if (name === "stuck") {
-      s = adopt(0.18);
-      s.cardOp = 0.4;
-      s.yaw = -0.2;
+      s = adopt(0);
+      s.pi.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.yaw = 0.08;
       s.mode = "photo";
     } else {
-      var yaw = { library: -0.14, photo: 0.08, copies: 0.18 }[name] || 0;
-      s = adopt(name === "library" ? 0.3 : 0.22);
-      s.cardOp = 0.55;
-      s.yaw = yaw;
+      s = adopt(0);
+      s.pi.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.yaw = name === "copies" ? 0.16 : -0.06;
       s.mode = "photo";
     }
+    s.face = sceneFace(name);
     return finish(s);
   }
 
@@ -414,6 +482,7 @@
       labels: mix(a.labels, b.labels, t),
       cable: mix(a.cable, b.cable, t),
       mode: t < 0.5 ? a.mode : b.mode,
+      face: t < 0.5 ? a.face : b.face,
       parts: parts,
       pi: {
         x: mix(a.pi.x, b.pi.x, t),
@@ -486,6 +555,33 @@
     };
   }
 
+  function rotNormal(nx, nz, yaw) {
+    var c = Math.cos(yaw), s = Math.sin(yaw);
+    return { rx: nx * c + nz * s, rz: -nx * s + nz * c };
+  }
+
+  function faceLit(nx, nz, yaw) {
+    var r = rotNormal(nx, nz, yaw);
+    return r.rx + r.rz > 0;
+  }
+
+  function paintSort(part, geo, yaw) {
+    var c = Math.cos(yaw), s = Math.sin(yaw);
+    var dx = (part.x + geo.w * 0.5) - CX;
+    var dz = (part.z + geo.d * 0.5) - CZ;
+    var rx = CX + dx * c - dz * s;
+    var rz = CZ + dx * s + dz * c;
+    return (rx + rz) + (part.y + geo.h) * 4;
+  }
+
+  function boxFace(part, geo, which) {
+    var x0 = part.x, x1 = part.x + geo.w, y0 = part.y, y1 = part.y + geo.h, z0 = part.z, z1 = part.z + geo.d;
+    if (which === "px") return [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]];
+    if (which === "nx") return [[x0, y0, z1], [x0, y0, z0], [x0, y1, z0], [x0, y1, z1]];
+    if (which === "pz") return [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+    return [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]];
+  }
+
   function pathOf(rings, yaw) {
     return rings.map(function (ring) {
       return ring.map(function (pt, index) {
@@ -512,34 +608,45 @@
     return list;
   }
 
+  var LOGO_BOX = { x: 0, y: 0, w: 753, h: 676 };
+
+  function makeMark() {
+    var g = el("g", { class: "mark" });
+    var src = document.getElementById("logo-mark");
+    if (!src) return g;
+    var copy = document.importNode(src, true);
+    copy.removeAttribute("id");
+    g.appendChild(copy);
+    return g;
+  }
+
   function buildParts() {
     IDS.forEach(function (id) {
       var g = el("g");
       g.dataset.part = id;
       if (GOTO[id]) g.dataset.goto = GOTO[id];
+      var sideNX = el("path", { class: "solid" });
+      var sideNZ = el("path", { class: "solid" });
       var sideX = el("path", { class: "solid" });
       var sideZ = el("path", { class: "solid" });
       var top = el("path", { class: "solid" });
+      g.appendChild(sideNX);
+      g.appendChild(sideNZ);
       g.appendChild(sideX);
       g.appendChild(sideZ);
       g.appendChild(top);
-      var node = { g: g, sideX: sideX, sideZ: sideZ, top: top };
+      var node = { g: g, sideNX: sideNX, sideNZ: sideNZ, sideX: sideX, sideZ: sideZ, top: top, decals: [] };
       if (id === "screen") {
+        node.panel = el("path", { class: "art" });
+        g.appendChild(node.panel);
         node.stripes = makeArt(g, 6);
-        node.photo = makeArt(g, 6);
-      } else if (id === "phone") {
-        node.photo = makeArt(g, 5);
+      }
+      if (id === "screen" || id === "phone") {
+        node.mark = makeMark();
+        g.appendChild(node.mark);
       } else if (id === "header") {
-        node.pins = [];
-        for (var p = 0; p < 6; p++) {
-          var line = el("line", { class: "pin" });
-          g.appendChild(line);
-          node.pins.push(line);
-        }
-      } else if (id === "card") {
-        node.gold = el("path", { class: "art" });
-        node.gold.setAttribute("fill", "#e1b15a");
-        g.appendChild(node.gold);
+        node.pinPath = el("path", { class: "pin" });
+        g.appendChild(node.pinPath);
       }
       var title = el("title");
       title.textContent = TITLES[id] || "";
@@ -559,7 +666,7 @@
     });
     ["1", "2", "3", "4", "5"].forEach(function (num) {
       var g = el("g", { class: "call" });
-      var line = el("line", { class: "pin" });
+      var line = el("line", { class: "leader" });
       var circle = el("circle");
       circle.setAttribute("r", "8");
       circle.setAttribute("fill", "#161616");
@@ -628,49 +735,240 @@
     return [points.map(function (pt) { return uvTop(part, geo, pt[0], pt[1]); })];
   }
 
-  function paintArt(part, geo, paths, yaw, show) {
-    var sky = [[0.08, 0.1], [0.92, 0.1], [0.92, 0.9], [0.08, 0.9]];
-    var hill = [[0.08, 0.62], [0.3, 0.48], [0.55, 0.66], [0.78, 0.5], [0.92, 0.64], [0.92, 0.9], [0.08, 0.9]];
-    var wall = [[0.2, 0.58], [0.46, 0.58], [0.46, 0.84], [0.2, 0.84]];
-    var roof = [[0.16, 0.58], [0.33, 0.42], [0.5, 0.58]];
-    var door = [[0.29, 0.68], [0.37, 0.68], [0.37, 0.84], [0.29, 0.84]];
-    var sun = [];
-    for (var i = 0; i < 10; i++) {
-      var a = i / 10 * Math.PI * 2;
-      sun.push([0.72 + Math.cos(a) * 0.08, 0.3 + Math.sin(a) * 0.1]);
-    }
-    var shapes = [sky, sun, hill, wall, roof, door];
-    var fills = ["#2f5bd7", "#f0c400", "#2f9e44", "#f7f4ee", "#d92b2b", "#1c1916"];
-    for (var s = 0; s < paths.length; s++) {
-      setPath(paths[s], pathOf(polyUV(part, geo, shapes[s]), yaw), fills[s], show);
-      if (s === 3) paths[s].setAttribute("class", "art edge");
-    }
+  function polyUVFront(part, geo, points) {
+    var z = part.z;
+    return [points.map(function (pt) {
+      return [part.x + pt[0] * geo.w, part.y + pt[1] * geo.h, z];
+    })];
   }
 
-  function paintPhone(part, geo, paths, yaw, show) {
-    var scoreZ = -Math.sin(yaw) + Math.cos(yaw);
-    var outward = scoreZ >= 0;
-    function onFace(u, v) {
-      var x = part.x + u * geo.w;
-      var y = part.y + v * geo.h;
-      var z = outward ? part.z + geo.d + 0.3 : part.z - 0.3;
-      return [x, y, z];
+  function takeDecals(node, count) {
+    while (node.decals.length < count) {
+      var path = el("path", { class: "art" });
+      node.g.appendChild(path);
+      node.decals.push(path);
     }
-    function ring(pts) {
-      return [pts.map(onFace)];
-    }
-    var glass = [[0.12, 0.12], [0.88, 0.12], [0.88, 0.82], [0.12, 0.82]];
-    var hill = [[0.12, 0.55], [0.4, 0.42], [0.7, 0.58], [0.88, 0.46], [0.88, 0.82], [0.12, 0.82]];
-    var sun = [];
+    for (var i = count; i < node.decals.length; i++) node.decals[i].style.display = "none";
+    return node.decals;
+  }
+
+  function paintFill(path, rings, yaw, fill) {
+    path.setAttribute("d", pathOf(rings, yaw));
+    path.setAttribute("fill", fill);
+    path.setAttribute("stroke", "none");
+    path.setAttribute("class", "art");
+    path.style.display = "";
+  }
+
+  function paintLines(path, strips, yaw, colour, dash) {
+    var d = strips.map(function (points) {
+      return points.map(function (pt, index) {
+        var p = project({ x: pt[0], y: pt[1], z: pt[2] }, yaw);
+        return (index ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+      }).join("");
+    }).join("");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", colour);
+    path.setAttribute("stroke-dasharray", dash || "");
+    path.setAttribute("class", "art edge");
+    path.style.display = "";
+  }
+
+  function disk(y, x, z, r) {
+    var pts = [];
     for (var i = 0; i < 8; i++) {
-      var a = i / 8 * Math.PI * 2;
-      sun.push([0.68 + Math.cos(a) * 0.1, 0.28 + Math.sin(a) * 0.07]);
+      var a = (i / 8) * Math.PI * 2;
+      pts.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]);
     }
-    var fills = ["#2f5bd7", "#f0c400", "#2f9e44"];
-    var shapes = [glass, sun, hill];
-    for (var s = 0; s < 3; s++) setPath(paths[s], pathOf(ring(shapes[s]), yaw), fills[s], show);
-    paths[3].style.display = "none";
-    paths[4].style.display = "none";
+    return pts;
+  }
+
+  function topRect(part, geo, x, z, w, d) {
+    var y = part.y + geo.h + 0.5;
+    return [[
+      [part.x + x, y, part.z + z],
+      [part.x + x + w, y, part.z + z],
+      [part.x + x + w, y, part.z + z + d],
+      [part.x + x, y, part.z + z + d]
+    ]];
+  }
+
+  function placeMark(image, p00, p10, p01, show) {
+    if (!image) return;
+    if (!show) {
+      image.style.display = "none";
+      return;
+    }
+    var a = (p10.x - p00.x) / LOGO_BOX.w;
+    var b = (p10.y - p00.y) / LOGO_BOX.w;
+    var c = (p01.x - p00.x) / LOGO_BOX.h;
+    var d = (p01.y - p00.y) / LOGO_BOX.h;
+    var e = p00.x - a * LOGO_BOX.x - c * LOGO_BOX.y;
+    var f = p00.y - b * LOGO_BOX.x - d * LOGO_BOX.y;
+    image.style.display = "";
+    image.setAttribute("transform", "matrix(" + [a, b, c, d, e, f].map(function (n) {
+      return n.toFixed(3);
+    }).join(" ") + ")");
+  }
+
+  function placeOnTop(image, part, geo, yaw, u0, v0, u1, v1, show) {
+    var y = part.y + geo.h + 0.75;
+    function at(u, v) {
+      return project({ x: part.x + u * geo.w, y: y, z: part.z + v * geo.d }, yaw);
+    }
+    placeMark(image, at(u0, v0), at(u1, v0), at(u0, v1), show);
+  }
+
+  function placeOnFront(image, part, geo, yaw, u0, v0, u1, v1, show) {
+    var z = part.z - 0.35;
+    function at(u, v) {
+      return project({ x: part.x + u * geo.w, y: part.y + v * geo.h, z: z }, yaw);
+    }
+    placeMark(image, at(u0, v0), at(u1, v0), at(u0, v1), show);
+  }
+
+  function placeOnPhone(image, part, geo, yaw, show) {
+    var score = -Math.sin(yaw) + Math.cos(yaw);
+    var z = score >= 0 ? part.z + geo.d + 0.4 : part.z - 0.4;
+    var side = Math.min(geo.w * 0.72, geo.h * 0.42);
+    var x0 = part.x + (geo.w - side) / 2;
+    var top = part.y + geo.h * 0.72;
+    var p00 = project({ x: x0, y: top, z: z }, yaw);
+    var p10 = project({ x: x0 + side, y: top, z: z }, yaw);
+    var p01 = project({ x: x0, y: top - side, z: z }, yaw);
+    if (score < 0) {
+      var swap = p00;
+      p00 = p10;
+      p10 = swap;
+    }
+    placeMark(image, p00, p10, p01, show);
+    if (image && show) image.parentNode.appendChild(image);
+  }
+
+  function paintDetails(id, part, geo, yaw, state, node, parts) {
+    if (id === "screen" && state.face === "front") return;
+    var y = part.y + geo.h + 0.45;
+    if (geo.kind === "railX" || geo.kind === "railZ") {
+      var strips = [];
+      if (geo.kind === "railX") {
+        var innerZ = id === "frameS" ? part.z + geo.d - 1.2 : part.z + 1.2;
+        strips.push([[part.x + FB, y, innerZ], [part.x + geo.w - FB, y, innerZ]]);
+        for (var g = 1; g <= 3; g++) {
+          strips.push([[part.x + 8, y, part.z + g * geo.d / 4], [part.x + geo.w - 8, y, part.z + g * geo.d / 4]]);
+        }
+      } else {
+        var innerX = id === "frameW" ? part.x + geo.w - 1.2 : part.x + 1.2;
+        strips.push([[innerX, y, part.z + 2], [innerX, y, part.z + geo.d - 2]]);
+        for (var n = 1; n <= 2; n++) {
+          strips.push([[part.x + n * geo.w / 3, y, part.z + 6], [part.x + n * geo.w / 3, y, part.z + geo.d - 6]]);
+        }
+      }
+      paintLines(takeDecals(node, 1)[0], strips, yaw, "#b08968");
+      return;
+    }
+    if (id === "pi") {
+      var dec = takeDecals(node, 6);
+      var holes = [];
+      for (var row = 0; row < 2; row++) {
+        for (var i = 0; i < 20; i++) {
+          holes.push(disk(y, part.x + 8.27 + i * 2.54, part.z + 3.5 + row * 2.54, 0.62));
+        }
+      }
+      paintFill(dec[0], holes, yaw, "#0d2416");
+      paintFill(dec[1], topRect(part, geo, 2.2, 17, 12, 9), yaw, "#c47b45");
+      paintFill(dec[2], topRect(part, geo, 18, 16, 8, 3.2), yaw, "#111");
+      paintFill(dec[3], topRect(part, geo, 40, 8, 18, 14), yaw, "#d5d8de");
+      paintLines(dec[4], [
+        [[part.x + 42, y, part.z + 11], [part.x + 52, y, part.z + 11]],
+        [[part.x + 42, y, part.z + 14], [part.x + 56, y, part.z + 14]],
+        [[part.x + 42, y, part.z + 17], [part.x + 50, y, part.z + 17]],
+        [[part.x + 5, y, part.z + 27], [part.x + geo.w - 5, y, part.z + 27]],
+        [[part.x + 8, y, part.z + 10], [part.x + 16, y, part.z + 18]],
+        [[part.x + 8, y, part.z + 18], [part.x + 16, y, part.z + 10]]
+      ], yaw, "rgba(255,255,255,0.65)");
+      paintLines(dec[5], [[
+        [part.x + 1.4, y, part.z + 1.4],
+        [part.x + geo.w - 1.4, y, part.z + 1.4],
+        [part.x + geo.w - 1.4, y, part.z + geo.d - 1.4],
+        [part.x + 1.4, y, part.z + geo.d - 1.4],
+        [part.x + 1.4, y, part.z + 1.4]
+      ]], yaw, "rgba(255,255,255,0.55)");
+      return;
+    }
+    if (id === "screen") {
+      var lifted = parts.pi.op > 0.45 && parts.pi.y > part.y + geo.h + 6;
+      var decs = takeDecals(node, 3);
+      var buttons = [];
+      for (var b = 0; b < 4; b++) buttons.push(disk(y, part.x + 22 + b * 16, part.z + geo.d - 7, 3.1));
+      paintFill(decs[0], buttons, yaw, "#2a2a2a");
+      var footX = (piX - screenX);
+      var footZ = (piZ - screenZ);
+      paintLines(decs[1], [[
+        [part.x + footX, y, part.z + footZ],
+        [part.x + footX + PW, y, part.z + footZ],
+        [part.x + footX + PW, y, part.z + footZ + PD],
+        [part.x + footX, y, part.z + footZ + PD],
+        [part.x + footX, y, part.z + footZ]
+      ]], yaw, "#f0c400", lifted ? "3 2" : "");
+      decs[1].style.display = lifted ? "" : "none";
+      paintLines(decs[2], [
+        [[part.x + 14, y, part.z + 8], [part.x + 34, y, part.z + 8]],
+        [[part.x + 16, y, part.z + 12], [part.x + 42, y, part.z + 12]],
+        [[part.x + 12, y, part.z + geo.d - 12], [part.x + geo.w - 12, y, part.z + geo.d - 12]]
+      ], yaw, "rgba(255,255,255,0.35)");
+      return;
+    }
+    if (id === "wood" || id === "block") {
+      var lines = [];
+      var rows = id === "wood" ? 5 : 2;
+      for (var r = 1; r <= rows; r++) {
+        lines.push([
+          [part.x + 4, y, part.z + r * geo.d / (rows + 1)],
+          [part.x + geo.w - 4, y, part.z + r * geo.d / (rows + 1)]
+        ]);
+      }
+      paintLines(takeDecals(node, 1)[0], lines, yaw, "rgba(120,72,32,0.45)");
+      return;
+    }
+    if (id === "card") {
+      var pads = [];
+      for (var c = 0; c < 8; c++) pads.push(topRect(part, geo, 0.8, 1.1 + c * 1.15, 2.5, 0.72)[0]);
+      paintFill(takeDecals(node, 1)[0], pads, yaw, "#e1b15a");
+      return;
+    }
+    if (id === "back") {
+      var slot = topRect(part, geo, geo.w * 0.5 - 10, 12, 20, 4);
+      paintFill(takeDecals(node, 1)[0], slot, yaw, "#ddd6c8");
+      return;
+    }
+    if (id === "psu") {
+      var pins = [
+        disk(y, part.x + 8, part.z + 6, 1.5),
+        disk(y, part.x + 8, part.z + 14, 1.5),
+        disk(y, part.x + 18, part.z + 10, 1.7)
+      ];
+      paintFill(takeDecals(node, 1)[0], pins, yaw, "#2a2a2a");
+      return;
+    }
+    if (id === "chip") {
+      paintLines(takeDecals(node, 1)[0], [[
+        [part.x + 2, y, part.z + 2],
+        [part.x + geo.w - 2, y, part.z + 2],
+        [part.x + geo.w - 2, y, part.z + geo.d - 2],
+        [part.x + 2, y, part.z + geo.d - 2],
+        [part.x + 2, y, part.z + 2]
+      ]], yaw, "#9aa0a8");
+      return;
+    }
+    if (id === "hammerA") {
+      paintLines(takeDecals(node, 1)[0], [[
+        [part.x + 8, y, part.z + 1],
+        [part.x + 8, y, part.z + geo.d - 1]
+      ]], yaw, "#9aa0a8");
+      return;
+    }
+    if (node.decals.length) takeDecals(node, 0);
   }
 
   function paint(state) {
@@ -686,8 +984,7 @@
     });
 
     var order = IDS.slice().sort(function (a, b) {
-      var pa = parts[a], pb = parts[b];
-      return (pa.x + pa.z + pa.y * 0.35) - (pb.x + pb.z + pb.y * 0.35);
+      return paintSort(parts[a], GEO[a], yaw) - paintSort(parts[b], GEO[b], yaw);
     });
 
     order.forEach(function (id) {
@@ -701,12 +998,20 @@
       node.g.style.pointerEvents = part.op > 0.45 ? "auto" : "none";
       if (!show) return;
       var y1 = part.y + geo.h;
-      var ringsTop = [[
-        [part.x, y1, part.z],
-        [part.x + geo.w, y1, part.z],
-        [part.x + geo.w, y1, part.z + geo.d],
-        [part.x, y1, part.z + geo.d]
-      ]];
+      var ringsTop = id === "card"
+        ? [[
+          [part.x, y1, part.z],
+          [part.x + geo.w - 3.2, y1, part.z],
+          [part.x + geo.w, y1, part.z + 3.2],
+          [part.x + geo.w, y1, part.z + geo.d],
+          [part.x, y1, part.z + geo.d]
+        ]]
+        : [[
+          [part.x, y1, part.z],
+          [part.x + geo.w, y1, part.z],
+          [part.x + geo.w, y1, part.z + geo.d],
+          [part.x, y1, part.z + geo.d]
+        ]];
       if (geo.hole && part.op > 0.4) {
         var hole = HOLES[id];
         var hx = part.x + hole.x, hz = part.z + hole.z;
@@ -718,64 +1023,90 @@
         ]);
         node.top.setAttribute("fill-rule", "evenodd");
       }
-      var sideZ = [[
-        [part.x, part.y, part.z + geo.d],
-        [part.x + geo.w, part.y, part.z + geo.d],
-        [part.x + geo.w, y1, part.z + geo.d],
-        [part.x, y1, part.z + geo.d]
-      ]];
-      var sideX = [[
-        [part.x + geo.w, part.y, part.z],
-        [part.x + geo.w, part.y, part.z + geo.d],
-        [part.x + geo.w, y1, part.z + geo.d],
-        [part.x + geo.w, y1, part.z]
-      ]];
+      var railEnd = geo.kind === "railZ";
       var topFill = geo.fill;
-      if (id === "screen") topFill = state.mode === "blank" ? "#e6e1d8" : "#1a1a1a";
-      node.sideX.setAttribute("d", pathOf(sideX, yaw));
-      node.sideX.setAttribute("fill", shade(geo.fill, -36));
-      node.sideZ.setAttribute("d", pathOf(sideZ, yaw));
-      node.sideZ.setAttribute("fill", shade(geo.fill, -18));
+      if (id === "portPwr" && state.cable > 0.15) topFill = "#ffdb00";
+      if (id === "screen" && state.face === "front") topFill = "#111315";
+
+      function drawSide(path, which, shadeAmt) {
+        var nx = 0, nz = 0;
+        if (which === "px") nx = 1;
+        else if (which === "nx") nx = -1;
+        else if (which === "pz") nz = 1;
+        else nz = -1;
+        var showSide = faceLit(nx, nz, yaw);
+        if (railEnd && (which === "pz" || which === "nz")) showSide = false;
+        if (!showSide) {
+          path.style.display = "none";
+          return;
+        }
+        path.style.display = "";
+        path.setAttribute("d", pathOf([boxFace(part, geo, which)], yaw));
+        path.setAttribute("fill", shade(geo.fill, shadeAmt));
+      }
+
+      drawSide(node.sideX, "px", -36);
+      drawSide(node.sideNX, "nx", -28);
+      drawSide(node.sideZ, "pz", -18);
+      drawSide(node.sideNZ, "nz", -24);
       node.top.setAttribute("d", pathOf(ringsTop, yaw));
       node.top.setAttribute("fill", topFill);
       world.appendChild(node.g);
 
       if (id === "screen") {
-        var stripe = state.mode === "stripes";
-        var photo = state.mode === "photo";
+        var onFront = state.face === "front";
+        var stripe = onFront && state.mode === "stripes";
+        var photo = onFront && state.mode === "photo";
+        var poly = onFront ? polyUVFront : polyUV;
+        setPath(node.panel, pathOf(poly(part, geo, [[0.08, 0.1], [0.92, 0.1], [0.92, 0.8], [0.08, 0.8]]), yaw), "#f4f1ea", stripe || photo);
         var colours = ["#1c1916", "#f7f4ee", "#d92b2b", "#f0c400", "#2f9e44", "#2f5bd7"];
         node.stripes.forEach(function (path, index) {
-          var u0 = 0.07 + index * 0.143;
-          var u1 = u0 + 0.143;
-          setPath(path, pathOf(polyUV(part, geo, [[u0, 0.1], [u1, 0.1], [u1, 0.9], [u0, 0.9]]), yaw), colours[index], stripe);
+          var u0 = 0.1 + index * 0.136;
+          var u1 = u0 + 0.136;
+          setPath(path, pathOf(poly(part, geo, [[u0, 0.12], [u1, 0.12], [u1, 0.78], [u0, 0.78]]), yaw), colours[index], stripe);
         });
-        paintArt(part, geo, node.photo, yaw, photo);
+        if (!stripe && !photo) {
+          setPath(node.panel, "", "#f4f1ea", false);
+          node.stripes.forEach(function (path) { path.style.display = "none"; });
+        }
+        if (onFront) {
+          placeOnFront(node.mark, part, geo, yaw, 0.09, 0.2, 0.4, 0.66, photo);
+        } else {
+          node.mark.style.display = "none";
+        }
+        if (node.mark && photo) node.g.appendChild(node.mark);
       }
-      if (id === "phone") paintPhone(part, geo, node.photo, yaw, part.op > 0.2 && state.mode !== "blank");
-      if (id === "header") {
-        node.pins.forEach(function (line, index) {
-          var u = (index + 0.7) / 6;
-          var x = part.x + u * geo.w;
-          var z = part.z + geo.d * 0.5;
-          var a = project({ x: x, y: y1, z: z }, yaw);
-          var b = project({ x: x, y: y1 + 9, z: z }, yaw);
-          line.setAttribute("x1", a.x.toFixed(1));
-          line.setAttribute("y1", a.y.toFixed(1));
-          line.setAttribute("x2", b.x.toFixed(1));
-          line.setAttribute("y2", b.y.toFixed(1));
-        });
+      if (id === "phone") placeOnPhone(node.mark, part, geo, yaw, part.op > 0.2);
+      if (id === "header" && node.pinPath) {
+        var piPart = parts.pi;
+        var piTop = piPart.y + PH;
+        var dPins = "";
+        for (var row = 0; row < 2; row++) {
+          for (var i = 0; i < 20; i++) {
+            var px = part.x + 1.27 + i * 2.54;
+            var pz = part.z + 1.3 + row * 2.54;
+            var up0 = project({ x: px, y: y1, z: pz }, yaw);
+            var up1 = project({ x: px, y: y1 + 8.4, z: pz }, yaw);
+            dPins += "M" + up0.x.toFixed(1) + " " + up0.y.toFixed(1) + "L" + up1.x.toFixed(1) + " " + up1.y.toFixed(1);
+            if (part.y > piTop + 0.6) {
+              var dn0 = project({ x: px, y: piTop, z: pz }, yaw);
+              var dn1 = project({ x: px, y: part.y, z: pz }, yaw);
+              dPins += "M" + dn0.x.toFixed(1) + " " + dn0.y.toFixed(1) + "L" + dn1.x.toFixed(1) + " " + dn1.y.toFixed(1);
+            }
+          }
+        }
+        node.pinPath.setAttribute("d", dPins);
       }
-      if (id === "card" && node.gold) {
-        setPath(node.gold, pathOf(polyUV(part, geo, [[0.08, 0.15], [0.28, 0.15], [0.28, 0.85], [0.08, 0.85]]), yaw), "#e1b15a", true);
-      }
+      paintDetails(id, part, geo, yaw, state, node, parts);
+      if (node.mark && node.mark.style.display !== "none") node.g.appendChild(node.mark);
     });
 
     var anchor = [
-      { id: "frameS", n: 0, lift: 36 },
-      { id: "screen", n: 1, lift: 48 },
-      { id: "pi", n: 2, lift: 70 },
-      { id: "foam", n: 3, lift: 90 },
-      { id: "back", n: 4, lift: 110 }
+      { id: "frameS", lift: -1 },
+      { id: "screen", lift: 48 },
+      { id: "pi", lift: 90 },
+      { id: "foam", lift: 150 },
+      { id: "back", lift: 220 }
     ];
     anchor.forEach(function (item, index) {
       var part = parts[item.id];
@@ -801,15 +1132,15 @@
       world.appendChild(call.g);
     });
 
-    var pi = state.pi;
     var psu = parts.psu;
-    if (psu.op > 0.05) {
-      var plug = project({ x: pi.x + PW, y: pi.y + 3, z: pi.z + 8 }, yaw);
-      var mid = project({ x: pi.x + PW + 16, y: 4, z: pi.z + 4 }, yaw);
-      var end = project({ x: psu.x + 4, y: psu.y + 8, z: psu.z + 8 }, yaw);
+    var pwr = parts.portPwr;
+    if (state.cable > 0.04 && psu.op > 0.05) {
+      var plug = project({ x: pwr.x + GEO.portPwr.w * 0.5, y: pwr.y + 1.1, z: pwr.z + GEO.portPwr.d }, yaw);
+      var mid = project({ x: (pwr.x + psu.x) * 0.5, y: 8, z: pwr.z + 12 }, yaw);
+      var end = project({ x: psu.x + 6, y: psu.y + GEO.psu.h * 0.55, z: psu.z + 6 }, yaw);
       cable.setAttribute("d", "M" + plug.x.toFixed(1) + " " + plug.y.toFixed(1) + " L" + mid.x.toFixed(1) + " " + mid.y.toFixed(1) + " L" + end.x.toFixed(1) + " " + end.y.toFixed(1));
       cable.style.display = "";
-      cable.style.opacity = String(psu.op);
+      cable.style.opacity = String(state.cable);
     } else {
       cable.style.display = "none";
     }
@@ -838,10 +1169,11 @@
       if (parts[id].op < 0.18) return;
       var part = parts[id];
       var geo = GEO[id];
-      [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]].forEach(function (c) {
+      var extra = id === "header" ? 12 : 0;
+      [[0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1], [0, 1, 0], [1, 1, 0], [0, 1, 1], [1, 1, 1]].forEach(function (c) {
         var p = project({
           x: part.x + c[0] * geo.w,
-          y: part.y + c[1] * geo.h,
+          y: part.y + c[1] * (geo.h + extra),
           z: part.z + c[2] * geo.d
         }, yaw);
         minX = Math.min(minX, p.x);
@@ -850,12 +1182,15 @@
         maxY = Math.max(maxY, p.y);
       });
     });
-    var bw = Math.max(30, maxX - minX);
-    var bh = Math.max(30, maxY - minY);
+    if (!isFinite(minX)) { minX = -20; maxX = 220; minY = -30; maxY = 180; }
+    if (state.labels > 0.25) { maxX += 46; minY -= 22; }
+    var bw = Math.max(24, maxX - minX);
+    var bh = Math.max(24, maxY - minY);
     var w = scene.clientWidth || 640;
-    var h = scene.clientHeight || 640;
+    var h = scene.clientHeight || 480;
+    if (w < 80 || h < 80) return false;
     scene.setAttribute("viewBox", "0 0 " + w + " " + h);
-    var fit = Math.min((w * 0.84) / bw, (h * 0.8) / bh);
+    var fit = Math.min((w * 0.88) / bw, (h * 0.8) / bh);
     var ccx = (minX + maxX) / 2;
     var ccy = (minY + maxY) / 2;
     if (!cam.ready) {
@@ -893,6 +1228,7 @@
       labels: mix(a.labels, b.labels, k),
       cable: mix(a.cable || 0, b.cable || 0, k),
       mode: b.mode,
+      face: b.face,
       parts: parts,
       pi: {
         x: mix(a.pi.x, b.pi.x, k),
@@ -979,7 +1315,14 @@
     }
   }
 
-  document.addEventListener("scroll", kick, { passive: true });
+  document.addEventListener("scroll", function () {
+    if (hoverTitle) {
+      hoverTitle = "";
+      var hot = document.querySelector("#scene .hot");
+      if (hot) hot.classList.remove("hot");
+    }
+    kick();
+  }, { passive: true });
   window.addEventListener("resize", function () { cam.ready = false; kick(); });
   root.classList.add("ready");
   kick();
