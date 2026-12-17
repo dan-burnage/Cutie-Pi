@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cutie-Pi. Build the picture frame</title>
+  <meta name="description" content="A step-by-step build guide for a colour e-ink picture frame, made with a Raspberry Pi Zero 2 W and a Pimoroni Inky Impression.">
+  <link rel="icon" href="favicon.svg">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+  <a class="skip" href="#start">Skip to the first step</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <header class="top">
+    <a class="brand" href="#top">Cutie-Pi</a>
+    <span class="spectra" aria-hidden="true">
+      <i style="background:#1c1916"></i>
+      <i style="background:#fffcf7"></i>
+      <i style="background:#d92b2b"></i>
+      <i style="background:#f0c400"></i>
+      <i style="background:#2f9e44"></i>
+      <i style="background:#2f5bd7"></i>
+    </span>
+    <span class="now-reading" id="now-reading">01 The kit</span>
+    <a class="top-link" href="#stuck">Stuck</a>
+  </header>
+
+  <nav class="rail" aria-label="Steps">
+    <a href="#top" data-target="top" title="The kit" aria-label="The kit"><i></i></a>
+    <a href="#start" data-target="start" title="In the box" aria-label="In the box"><i></i></a>
+    <a href="#pins" data-target="pins" title="Pins" aria-label="Pins"><i></i></a>
+    <a href="#join" data-target="join" title="Join" aria-label="Join the screen"><i></i></a>
+    <a href="#card" data-target="card" title="The card" aria-label="The card"><i></i></a>
+    <a href="#connect" data-target="connect" title="Connect" aria-label="Connect"><i></i></a>
+    <a href="#library" data-target="library" title="Software" aria-label="Software"><i></i></a>
+    <a href="#stripes" data-target="stripes" title="First picture" aria-label="First picture"><i></i></a>
+    <a href="#photo" data-target="photo" title="Your script" aria-label="Your script"><i></i></a>
+    <a href="#copies" data-target="copies" title="More photos" aria-label="More photos"><i></i></a>
+    <a href="#phone" data-target="phone" title="The phone" aria-label="The phone"><i></i></a>
+    <a href="#frame" data-target="frame" title="Close it" aria-label="Close the frame"><i></i></a>
+    <a href="#pieces" data-target="pieces" title="Make the kit" aria-label="Make the kit"><i></i></a>
+    <a href="#stuck" data-target="stuck" title="Stuck" aria-label="If you're stuck"><i></i></a>
+  </nav>
+
+  <aside class="stage" id="stage">
+    <span class="mark tl"></span>
+    <span class="mark tr"></span>
+    <span class="mark bl"></span>
+    <span class="mark br"></span>
+    <svg id="scene"></svg>
+    <p class="stage-caption" id="stage-caption">The parts, lifted apart.</p>
+    <div class="plate">
+      <b id="sheet-no">01</b>
+      <div>
+        <span>Sheet</span>
+        <strong id="sheet-name">The kit</strong>
+      </div>
+    </div>
+    <p class="fallback">The drawing appears here.</p>
+  </aside>
+
+  <main>
+    <section class="step cover" id="top" data-pose="intro" data-sheet="01" data-name="The kit" data-caption="Exploded view. Scroll, and the model turns to the next sheet.">
+      <p class="kicker">Build guide</p>
+      <h1>Build the picture frame</h1>
+      <p class="deck">A tiny computer, a six-colour screen, and a birch IKEA frame. The screen is e-ink, so it holds a picture without power, a bit like a Kindle. When you finish, a page on your phone sends photos to it over the Wi-Fi in your house.</p>
+      <div class="routes">
+        <a class="route" href="#start">
+          <span>Long</span>
+          <strong>The long way</strong>
+          <p>Fit the pins, write a little code, then send a photo from your phone. Set aside an afternoon. The pauses are the Pi thinking, not you.</p>
+        </a>
+        <a class="route" href="#card">
+          <span>Short</span>
+          <strong>The short way</strong>
+          <p>Do the card and the connection, then jump to the phone step. The coding in the middle is a bonus, and you can come back to it.</p>
+        </a>
+      </div>
+      <p class="hint">Scroll. Each sheet is one step, and the drawing moves with it.</p>
+    </section>
+
+    <section class="step" id="start" data-pose="box" data-sheet="02" data-name="In the box" data-caption="What comes in the kit. Nothing here is already set up.">
+      <header class="step-head">
+        <span class="letter">1</span>
+        <div>
+          <p class="time">A few minutes</p>
+          <h2>What is in the box</h2>
+        </div>
+      </header>
+      <p>You are building a picture frame. The computer inside it is a Raspberry Pi Zero 2 W, called the Pi from here on. The screen is a Pimoroni Inky Impression, 7.3 inches, with six colours: black, white, red, yellow, green and blue.</p>
+      <ul class="actions">
+        <li>The Pi, with no pins on it yet.</li>
+        <li>Two hammer headers. One is the spare.</li>
+        <li>The Inky screen. It may already have a picture on it. E-ink keeps that picture with no power, so this is not a sign that someone has set it up.</li>
+        <li>A blank microSD card. That is the memory card. It is blank on purpose.</li>
+        <li>The official power supply, with a UK plug.</li>
+        <li>An IKEA RÖDALM frame, the glass, a paper mount, and the back board.</li>
+        <li>A piece of black foam, already cut, if this arrived as a gift kit.</li>
+      </ul>
+      <p>You also need a laptop (Mac, Windows or Linux), the home Wi-Fi password, a small hammer, and a firm bit of wood or a sturdy table. If the laptop has no slot for the tiny card, use a USB card reader.</p>
+      <aside class="note note-care">
+        <p><strong>Three rules.</strong> The picture panel is thin glass. Don't press it, and don't put sticky pads on the circuit board, where the Pi, the buttons and a flat cable sit.</p>
+        <p>Unplug the power before you push the Pi onto the screen or pull it off.</p>
+        <p>The pins are small and sharp. Hammer on a clear table, keep your fingers out of the way, and keep the spare header away from children. Taps, not a big swing. A bent pin means start again with the spare.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="pins" data-pose="pins" data-sheet="03" data-name="Pins" data-caption="Long pins up. A scrap of wood takes the hammer.">
+      <header class="step-head">
+        <span class="letter">A</span>
+        <div>
+          <p class="time">About 10 to 20 minutes</p>
+          <h2>Fit the pins</h2>
+        </div>
+      </header>
+      <p>The Pi arrives with two rows of empty holes. The header is the black strip of metal pins that presses into those holes. No soldering. Pimoroni sells a plastic jig to keep the pins straight, and it is not in this kit, so go slowly. You have a spare header if the first one bends.</p>
+      <ol class="actions">
+        <li>Work on a sturdy table. Put a chopping board or a block of wood under the Pi. Not a glass table, and not a table you care about denting.</li>
+        <li>Lay the Pi with the silver metal cover and the words "Raspberry Pi" facing up.</li>
+        <li>Look at the header. One side of the plastic has longer, smooth pins. The other side has shorter pins with a small bulge. Pimoroni calls the bulges nubbins. The bulged pins go down into the holes. The long pins point up. Those long pins are what plug into the screen later.</li>
+        <li>The holes are the two rows along one long edge. Every pin needs to start in a hole. Look from each end. If the strip is tilted, lift it off and set it again. This is the moment to be fussy.</li>
+        <li>The pins need a couple of millimetres of room under the holes, or they bottom out on the wood before they grip. Slip a coin, or a scrap of cereal-box card, under each short end of the Pi, clear of the holes. A thick book is too much. The board can bend.</li>
+        <li>Rest a small flat scrap of wood across the long pin tips, so the hammer never hits the metal. Fingers away.</li>
+        <li>Tap along the row. Many light taps. Walk from one end to the other and back. If you bury one end first, the other pins bend.</li>
+        <li>Stop when the black plastic sits against the board, even all the way along, and a gentle tug doesn't pull it out. Then stop. More hammering will not make it better.</li>
+      </ol>
+      <aside class="note note-care" id="stuck-pins">
+        <p><strong>If a pin bends, stop.</strong> Don't try to straighten it. Wiggle that header off, set it aside, and use the spare. A bent pin will not meet the screen.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="join" data-pose="join" data-sheet="04" data-name="Join" data-caption="USB sockets point to the bottom of the picture.">
+      <header class="step-head">
+        <span class="letter">A</span>
+        <div>
+          <p class="time">A few minutes</p>
+          <h2>Join it to the screen</h2>
+        </div>
+      </header>
+      <p>Do this with the power unplugged. Lay the screen face down on a clean tea towel. Hold the board by the edges, never by the glass.</p>
+      <ol class="actions">
+        <li>There is a white outline on the back of the screen showing where the Pi belongs. Match the Pi to that outline.</li>
+        <li>The Pi's USB sockets point toward the bottom of the picture. The writing on the Pi and the writing on the screen should be the same way up.</li>
+        <li>Press the new pins into the socket a little, then wiggle gently. Don't shove. If it needs force, stop and turn the Pi end for end.</li>
+        <li>The pins should sink in evenly. A gap at one end means it is not seated. Power stays unplugged while you do this.</li>
+      </ol>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> the header will not pull off with your fingers, and the Pi sits inside the printed outline with no gap at either end. The card slot, on a short edge of the Pi, is still easy to reach.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="card" data-pose="card" data-sheet="05" data-name="The card" data-caption="The card stays blank until this step.">
+      <header class="step-head">
+        <span class="letter">B</span>
+        <div>
+          <p class="time">About 15 minutes</p>
+          <h2>Put the system on the card</h2>
+        </div>
+      </header>
+      <p>The Pi needs an operating system, which is the basic software it boots from the card. You write it with Raspberry Pi Imager, a free app for Mac, Windows and Linux. The card in the box is empty. Writing to it erases whatever is on the card you select, so check the size and don't pick one of your own cards by mistake.</p>
+      <p>Download Imager from <a href="https://www.raspberrypi.com/software/">raspberrypi.com/software</a> and install it. The screens below follow Imager's current wizard. If a label has moved, do the same jobs in the same order.</p>
+      <form class="names" id="names">
+        <label>Hostname
+          <input id="host" value="pictureframe" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="name-hint">
+        </label>
+        <label>Username
+          <input id="user" value="frame" autocapitalize="none" autocomplete="off" spellcheck="false">
+        </label>
+      </form>
+      <p class="hint-line" id="name-hint">The yellow words in the commands follow these two names. Type the same ones into Imager.</p>
+      <ol class="actions">
+        <li>Open Imager. On the Device tab, choose <strong>Raspberry Pi Zero 2 W</strong>, then Next.</li>
+        <li>On the OS tab, choose <strong>Raspberry Pi OS Lite (64-bit)</strong>. It may be tucked inside a group, rather than the desktop version at the top. This frame has no mouse or monitor, so the desktop would only take up space. Then Next.</li>
+        <li>Plug the card in, either into the laptop or a USB reader. On the Storage tab, choose the card that is about 8 GB. Leave <strong>Exclude system drives</strong> switched on, so your computer's own disk stays hidden. Then Next.</li>
+        <li>On Customisation, don't choose Skip. Set the hostname to the name in the box above. Lower case, no spaces. <span class="host">pictureframe</span> is a good one.</li>
+        <li>On Localisation, choose <strong>London</strong>. That also tells the Pi it may use UK Wi-Fi channels. If you skip it, Wi-Fi often refuses to connect. Leave the suggested keyboard unless yours is different.</li>
+        <li>On User, set the username to <span class="who">frame</span> and choose a password you will remember. Write the password on a bit of paper and keep it with the kit. The guide never needs to know it. Three random words are easier to remember than a clever one.</li>
+        <li>On Wi-Fi, enter the home network name and password. The Pi only understands 2.4 GHz Wi-Fi, not a 5 GHz-only network. If the router shows two names and one ends in 5G, pick the other one. A single shared name is fine.</li>
+        <li>On Remote access, turn on <strong>Enable SSH</strong> and choose <strong>Use password authentication</strong>. SSH is how the laptop types commands on the Pi. Leave Raspberry Pi Connect switched off. This guide doesn't use it.</li>
+        <li>On the Writing tab, read the summary. Choose Write, then <strong>I understand, erase and write</strong>. If the laptop asks for a password here, that is the laptop's password, so Imager is allowed to change the card.</li>
+        <li>Wait until it has written and verified. Each part can take several minutes. Then Finish, eject the card from the laptop, and only then pull it out.</li>
+      </ol>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> Imager shows a Done step, and the card has been ejected. There is nothing to see on the card itself.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="connect" data-pose="connect" data-sheet="06" data-name="Connect" data-caption="The lead goes in the socket marked PWR.">
+      <header class="step-head">
+        <span class="letter">C</span>
+        <div>
+          <p class="time">A few minutes, plus the first boot</p>
+          <h2>Say hello from the laptop</h2>
+        </div>
+      </header>
+      <p>The laptop and the Pi have to be on the same Wi-Fi. SSH is the dotted line between them: you type here, the Pi does the work over there.</p>
+      <ol class="actions">
+        <li>Slide the card into the slot on the short edge of the Pi. The gold contacts face the green board. Push until it sits level. On this Pi, a second push can pop it back out.</li>
+        <li>Plug the power supply into the micro USB socket marked <strong>PWR</strong>. The other micro USB is marked USB, and it is not the power socket. Then plug the supply into the wall.</li>
+        <li>A tiny light on the Pi flickers as it starts. The first boot from a fresh card can take several minutes. Leave it.</li>
+        <li>On a Mac, open the Terminal app (search Spotlight for Terminal). On Windows, open Terminal or PowerShell. On Linux, open the terminal you already use.</li>
+      </ol>
+      <p class="where">On your laptop</p>
+      <div class="snippet">
+        <pre><code>ssh <span class="who">frame</span>@<span class="host">pictureframe</span>.local</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <ol class="actions">
+        <li>The first time, it asks if you trust the Pi. Type <kbd>yes</kbd> and press Enter. This only happens once.</li>
+        <li>Type the password you chose in Imager. Nothing appears as you type, not even dots. That is normal. Press Enter.</li>
+      </ol>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> the line ends in a dollar sign, something like <span class="who">frame</span>@<span class="host">pictureframe</span>:~ $</p>
+        <p>The <kbd>~</kbd> means your home folder on the Pi. You will use this same <kbd>ssh</kbd> line whenever you want to get back in.</p>
+      </aside>
+      <aside class="note" id="stuck-find">
+        <p><strong>Stuck? The laptop can't find the Pi.</strong> Wait two more minutes and try the same command again. The first boot is slow.</p>
+        <p>Check the laptop is on the same Wi-Fi as the Pi, not a guest network and not your phone's data. The hostname has to match what you typed, then <kbd>.local</kbd>.</p>
+        <p>The Pi cannot join a 5 GHz-only network. If you think the Wi-Fi password or the country was wrong, write the card again. That is the clean fix. In Imager, set London so the Wi-Fi channels are legal in the UK.</p>
+        <p>If <kbd>.local</kbd> never answers, look in your router's list of devices for the Pi, note the number (it looks like 192.168.1.20), and try <kbd>ssh</kbd> with that number in place of <span class="host">pictureframe</span>.local.</p>
+        <p>On Windows, if the word ssh is not recognised, install the optional feature called OpenSSH Client, then open a new terminal.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="library" data-pose="library" data-sheet="07" data-name="Software" data-caption="These commands run on the Pi, over SSH.">
+      <header class="step-head">
+        <span class="letter">D</span>
+        <div>
+          <p class="time">Often 20 to 40 minutes</p>
+          <h2>Install the screen's software</h2>
+        </div>
+      </header>
+      <p class="tag">The coding bit</p>
+      <p>You can skip from here to <a href="#phone">the phone step</a>. The next three chapters are how you put a picture on the screen yourself, which is the nicer way to see what the frame is doing.</p>
+      <p>These commands are typed on the Pi, in the window you just opened. The first one brings the system up to date. On this small Pi that can take a long time. You get the <kbd>$</kbd> back when it has finished. <kbd>sudo</kbd> means "do this as the admin". It asks for your Pi password. The letters stay hidden.</p>
+      <p class="where">On the Pi</p>
+      <div class="snippet">
+        <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>The <kbd>&amp;&amp;</kbd> runs the second command only if the first one worked. If a question appears, press <kbd>Y</kbd> and then Enter. If a grey menu appears, press Enter to accept the highlighted choice.</p>
+      <p>The Lite system doesn't include <kbd>git</kbd>, which is the tool that downloads the screen software. Install it next.</p>
+      <div class="snippet">
+        <pre><code>sudo apt install git</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="snippet">
+        <pre><code>git clone https://github.com/pimoroni/inky
+cd inky
+./install.sh</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Say yes to the questions. You want the virtual environment (a shelf where Python keeps this project's tools), the examples copied to their own folder, the example extras, and the notes. If it also asks to switch on the Pi's interfaces, yes.</p>
+      <div class="snippet">
+        <pre><code>sudo reboot</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>The window will go quiet. That is the Pi restarting, not a lost connection you broke. Wait a couple of minutes, then use the same <kbd>ssh</kbd> line as before.</p>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> you can sign in again after the reboot. The installer has finished, and the Pi came back.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="stripes" data-pose="stripes" data-sheet="08" data-name="First picture" data-caption="Six stripes. The order on your panel may differ.">
+      <header class="step-head">
+        <span class="letter">E</span>
+        <div>
+          <p class="time">About 15 minutes</p>
+          <h2>Put the first picture up</h2>
+        </div>
+      </header>
+      <p class="tag">The coding bit</p>
+      <p>Python is the language these little programs are written in. Before you run one, switch on the shelf the installer made. The prompt grows a <kbd>(pimoroni)</kbd> at the front. If you open a new connection later, you'll need this line again.</p>
+      <p class="where">On the Pi</p>
+      <div class="snippet">
+        <pre><code>source ~/.virtualenvs/pimoroni/bin/activate
+cd ~/Pimoroni/inky/examples/spectra6
+python stripes.py</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>The screen flashes, then sits there working. Give it half a minute. Panels made in 2026 can take a little longer than older ones. Don't unplug it mid-flash. The order of the stripes on your panel may differ.</p>
+      <p>Then the picture that ships with the examples. It is already the right size for this 7.3 inch screen.</p>
+      <div class="snippet">
+        <pre><code>python image.py --file images/shipping-picture-inky7.jpg</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>There is no Van Gogh file for this size. The one in the folder is for the 13.3 inch screen, so leave it.</p>
+      <details>
+        <summary>Other examples in the same folder</summary>
+        <p><kbd>python hello_world.py</kbd> draws shapes and the words Hello, World. <kbd>led.py</kbd> is the small lamp on the back of a Spectra screen. <kbd>buttons.py</kbd>, <kbd>clock.py</kbd> and <kbd>month_calendar.py</kbd> are in the folder too. If one of them asks for something extra, leave it. You don't need it for the frame.</p>
+      </details>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> the stripes appear, and then the shipping picture replaces them. Colours look a bit like a poster. The screen only has those six inks, and it builds other shades out of dots.</p>
+      </aside>
+      <aside class="note" id="stuck-module">
+        <p><strong>Stuck? No module named inky.</strong> The shelf is switched off. Run the <kbd>source ~/.virtualenvs/pimoroni/bin/activate</kbd> line again. You want <kbd>(pimoroni)</kbd> in the prompt before <kbd>python</kbd>.</p>
+      </aside>
+      <aside class="note" id="stuck-detect">
+        <p><strong>Stuck? Failed to detect an Inky board.</strong> The Pi can't read the little chip that says which screen this is. Most often the pins aren't fully in, or they're the wrong way round. Unplug the power, press the Pi in evenly, match the outline, then power up and try again.</p>
+        <p>If it is seated and still fails, switch the two interfaces on by hand:</p>
+      </aside>
+      <div class="snippet">
+        <pre><code>sudo raspi-config</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Use the arrow keys. Open <strong>Interface Options</strong> (on some systems it says Interfacing Options). Enable <strong>I2C</strong>, then enable <strong>SPI</strong>. Choose Finish, reboot, connect again, switch the shelf back on, and run <kbd>python stripes.py</kbd> once more.</p>
+    </section>
+
+    <section class="step" id="photo" data-pose="photo" data-sheet="09" data-name="Your script" data-caption="A script is a text file of instructions.">
+      <header class="step-head">
+        <span class="letter">F</span>
+        <div>
+          <p class="time">About 20 minutes</p>
+          <h2>Write a script of your own</h2>
+        </div>
+      </header>
+      <p class="tag">The coding bit</p>
+      <p>A script is a text file of instructions. You'll make one called <kbd>photo.py</kbd> in your home folder. <kbd>nano</kbd> is a simple editor that runs in this same window. The commands at the bottom of it use the Control key, even on a Mac. The caret <kbd>^</kbd> in nano means Control.</p>
+      <p class="where">On the Pi</p>
+      <div class="snippet">
+        <pre><code>cd ~
+nano photo.py</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Paste the script below into nano. On a Mac, try Edit, then Paste, or Command+V. On Windows Terminal, try Ctrl+V. If nothing pastes, right-click the window.</p>
+      <div class="snippet">
+        <pre><code>from PIL import Image
+from inky.auto import auto
+
+inky = auto()
+image = Image.open("<span class="home">/home/frame</span>/Pimoroni/inky/examples/spectra6/images/shipping-picture-inky7.jpg")
+image = image.resize(inky.resolution)
+try:
+    inky.set_image(image, saturation=0.5)
+except TypeError:
+    inky.set_image(image)
+inky.show()</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <ul class="actions">
+        <li><kbd>Image</kbd> opens picture files. <kbd>auto</kbd> recognises whichever Inky is plugged in.</li>
+        <li><kbd>inky = auto()</kbd> gives the screen a short name. If the Pi can't see the screen, it will say so here.</li>
+        <li><kbd>Image.open</kbd> loads a picture. This one is the shipping photo, so you get a win before you copy your own.</li>
+        <li><kbd>resize</kbd> fits it to the panel. This 7.3 inch screen is 800 by 480 pixels. The script asks the screen, so you don't type the numbers.</li>
+        <li><kbd>set_image</kbd> hands the picture over. <kbd>0.5</kbd> is the usual colour strength. Some versions of the software don't take that setting, so the <kbd>except</kbd> line sends the picture without it.</li>
+        <li><kbd>show()</kbd> refreshes the glass. It flashes. Wait for it.</li>
+      </ul>
+      <p>Save and leave nano: hold Control and press <kbd>O</kbd>, then Enter, then hold Control and press <kbd>X</kbd>.</p>
+      <div class="snippet">
+        <pre><code>source ~/.virtualenvs/pimoroni/bin/activate
+python photo.py</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> the shipping picture appears again, this time because of a file you made. If the prompt has no <kbd>(pimoroni)</kbd>, run the <kbd>source</kbd> line first.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="copies" data-pose="copies" data-sheet="10" data-name="More photos" data-caption="JPG only. The phone page is the one to keep.">
+      <header class="step-head">
+        <span class="letter">G</span>
+        <div>
+          <p class="time">Optional, about 15 minutes</p>
+          <h2>Bring over your own photos</h2>
+        </div>
+      </header>
+      <p class="tag">Optional</p>
+      <p>Skip this if you're heading for the phone page. The phone page is the one to keep. An hourly script and the phone page will take turns overwriting the screen.</p>
+      <p>Use a JPG. iPhones often save HEIC instead, and this small script can't read that. In the iPhone share sheet, or in the photo settings, choose a format that makes a JPG, and rename the file <kbd>photo.jpg</kbd>.</p>
+      <p class="where">On the Pi, make a folder</p>
+      <div class="snippet">
+        <pre><code>mkdir -p ~/photos</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p class="where">On your laptop, in a new terminal window. Don't type this inside the Pi.</p>
+      <div class="snippet">
+        <pre><code>cd ~/Desktop
+scp photo.jpg <span class="who">frame</span>@<span class="host">pictureframe</span>.local:<span class="home">/home/frame</span>/photos/</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>On Windows, the first line is different. The <kbd>scp</kbd> line is the same. <kbd>scp</kbd> copies a file to the Pi. It will ask for the Pi password.</p>
+      <div class="snippet">
+        <pre><code>cd $HOME\Desktop
+scp photo.jpg <span class="who">frame</span>@<span class="host">pictureframe</span>.local:<span class="home">/home/frame</span>/photos/</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Back on the Pi, open your script and change the line that starts with <kbd>image = Image.open</kbd> so the words inside the quotes are the new file.</p>
+      <div class="snippet">
+        <pre><code>nano photo.py</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <div class="snippet">
+        <pre><code>image = Image.open("<span class="home">/home/frame</span>/photos/photo.jpg")</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Control+O, Enter, Control+X. Then:</p>
+      <div class="snippet">
+        <pre><code>source ~/.virtualenvs/pimoroni/bin/activate
+python photo.py</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <aside class="note" id="stuck-heic">
+        <p><strong>Stuck? It can't identify the image.</strong> The file is probably not a JPG, or the name doesn't match. Copy a file that is really called <kbd>photo.jpg</kbd> into the photos folder.</p>
+      </aside>
+      <details>
+        <summary>Optional: a different photo every hour</summary>
+        <p>Put several JPGs in the photos folder. This script picks one at random. Skip it if you want the phone page in the next step.</p>
+        <div class="snippet">
+          <pre><code>nano slideshow.py</code></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <div class="snippet">
+          <pre><code>import random
+from pathlib import Path
+
+from PIL import Image
+from inky.auto import auto
+
+inky = auto()
+folder = Path("<span class="home">/home/frame</span>/photos")
+photos = list(folder.glob("*.jpg"))
+if not photos:
+    raise SystemExit("No JPG photos in the photos folder yet.")
+image = Image.open(random.choice(photos))
+image = image.resize(inky.resolution)
+try:
+    inky.set_image(image, saturation=0.5)
+except TypeError:
+    inky.set_image(image)
+inky.show()</code></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <p>Save, leave nano, and try it once with <kbd>python slideshow.py</kbd>. To run it on the hour, open the Pi's scheduler:</p>
+        <div class="snippet">
+          <pre><code>crontab -e</code></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <p>If it asks which editor, choose nano. Add this line at the bottom, then Control+O, Enter, Control+X. Cron will not see the <kbd>(pimoroni)</kbd> shelf, so the line uses that Python directly.</p>
+        <div class="snippet">
+          <pre><code>0 * * * * <span class="home">/home/frame</span>/.virtualenvs/pimoroni/bin/python <span class="home">/home/frame</span>/slideshow.py</code></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <p>The first number is the minute. This runs at the top of every hour, not the moment you save it. Before the phone step, delete this line again with <kbd>crontab -e</kbd>, or the two will fight over the screen.</p>
+      </details>
+    </section>
+
+    <section class="step" id="phone" data-pose="phone" data-sheet="11" data-name="The phone" data-caption="A page in the browser. Same Wi-Fi. No app to install.">
+      <header class="step-head">
+        <span class="letter">H</span>
+        <div>
+          <p class="time">About 30 to 45 minutes</p>
+          <h2>Send photos from your phone</h2>
+        </div>
+      </header>
+      <p>InkyPi is a free project that adds that page. The install is still typed on the Pi. Don't add extra options to the command. Those are for a different brand of screen. This one is a Pimoroni.</p>
+      <p>Go back to your home folder first, so InkyPi doesn't land inside the examples folder. If you already installed git, the second line will simply say it is there.</p>
+      <p class="where">On the Pi</p>
+      <div class="snippet">
+        <pre><code>cd ~
+sudo apt install git
+git clone https://github.com/fatihak/InkyPi.git
+cd InkyPi
+sudo bash install/install.sh</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>If it asks questions, yes is the usual answer. When it offers a reboot, say yes. If it doesn't reboot itself:</p>
+      <div class="snippet">
+        <pre><code>sudo reboot</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Wait for the screen to finish its flash. It changes to an InkyPi splash. Then, on the phone, join the same Wi-Fi and open this address. Type <kbd>http://</kbd>, not <kbd>https://</kbd>.</p>
+      <div class="snippet">
+        <pre><code>http://<span class="host">pictureframe</span>.local</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Choose <strong>Image Upload</strong>. Pick a photo and send it. The button names can change with the software, so follow the words on the page. Then wait for the frame. If the colours look dull, look for a saturation control and nudge it up. Bright, simple photos suit these six inks better than a moody one.</p>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> a photo you chose on the phone is sitting on the glass, and it is still there if you unplug the power.</p>
+      </aside>
+      <aside class="note" id="stuck-phone">
+        <p><strong>Stuck? The page won't open.</strong> The phone must be on the house Wi-Fi, not mobile data. Firefox can block it if HTTPS-Only mode is on, so try Safari or Chrome, or add an exception. On an iPhone, Settings, Privacy &amp; Security, Local Network, and allow the browser.</p>
+        <p>If the name doesn't work, find the Pi's number in the router and open <kbd>http://</kbd> and that number.</p>
+        <p>On the Pi, this command shows whether InkyPi is running. You want <kbd>active (running)</kbd>.</p>
+      </aside>
+      <div class="snippet">
+        <pre><code>sudo systemctl status inkypi.service</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>Press <kbd>Q</kbd> to leave that view. If it says failed, read the lines above. This shows the recent notes:</p>
+      <div class="snippet">
+        <pre><code>journalctl -u inkypi.service -n 30 --no-pager</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <aside class="note" id="stuck-eeprom">
+        <p><strong>Stuck? No EEPROM detected, or it can't find a driver.</strong> Some 7.3 inch Spectra boards, including later 2025 and 2026 ones, don't answer the automatic "which screen am I?" question. InkyPi then stops. First ask it to use a new enough copy of the screen software (version 2.4.0 or later):</p>
+      </aside>
+      <div class="snippet">
+        <pre><code>sudo systemctl stop inkypi.service
+sudo /usr/local/inkypi/venv_inkypi/bin/python -m pip install --upgrade "inky&gt;=2.4.0"
+sudo systemctl start inkypi.service</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>If the status still fails with the same complaint, tell InkyPi the exact screen. This is the 7.3 inch Spectra 6 driver. The command is one line, even if it wraps on this page.</p>
+      <div class="snippet">
+        <pre><code>sudo sed -i -e 's/^from inky\.auto import auto$/from inky.inky_e673 import Inky/' -e 's/self\.inky_display = auto()/self.inky_display = Inky()/' <span class="home">/home/frame</span>/InkyPi/src/display/inky_display.py
+sudo systemctl restart inkypi.service</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p>That path was how InkyPi was laid out when this guide was checked. If the command says there is no such file, the project has moved the file, and the notes at the bottom of this page are the place to look.</p>
+      <p>If the log instead complains about Pillow or numpy while loading an image, install two missing libraries and start the service again:</p>
+      <div class="snippet">
+        <pre><code>sudo apt install libopenjp2-7 libopenblas0
+sudo systemctl restart inkypi.service</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </section>
+
+    <section class="step" id="frame" data-pose="frame" data-sheet="12" data-name="Close it" data-caption="Face down. Scroll, and the layers settle one at a time.">
+      <header class="step-head">
+        <span class="letter">I</span>
+        <div>
+          <p class="time">About 20 minutes</p>
+          <h2>Close the frame</h2>
+        </div>
+      </header>
+      <p>The foam and the hole are already cut if this was a gift. If you are making one from the parts list, <a href="#pieces">cut the pieces</a> before this chapter. The screen is still easy to reseat while it is out of the frame, which is why this comes last.</p>
+      <p>Switch the Pi off, then unplug it. Wait until the tiny light has gone out.</p>
+      <p class="where">On the Pi</p>
+      <div class="snippet">
+        <pre><code>sudo shutdown -h now</code></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <article class="beat" data-at="0">
+        <h3>Lay the frame face down</h3>
+        <p>A towel on the table, so the front doesn't get scratched. If a plastic film is still on the glass, peel it off both sides. If a paper mount is in there and its window is the small one that came from IKEA, take it out. That window is 14 by 9 cm, and the picture is wider, so the mount hides the edges. Use it only if the window has already been cut larger.</p>
+        <p>Thin card strips around the inside, if you can see them, are there so the screen sits in the middle. Drop the screen inside them.</p>
+      </article>
+      <article class="beat" data-at="0.22">
+        <h3>Screen, then the Pi</h3>
+        <p>The glass of the screen faces the glass of the frame. The Pi is on the back, already plugged onto the pins. Power is still unplugged. Don't force the board if it catches. Hold it by the edges.</p>
+      </article>
+      <article class="beat" data-at="0.45">
+        <h3>Foam over the top</h3>
+        <p>The foam cushions the screen. Its hole goes over the Pi. It is a pad, not a clamp. No glue, and no sticky pads on the screen's circuit board.</p>
+      </article>
+      <article class="beat" data-at="0.66">
+        <h3>Back board</h3>
+        <p>The hole in the back board goes over the Pi as well. The Pi is meant to poke out. Lay the power cable through the same hole, and plug it into the socket marked PWR only after the board is sitting flat. Don't trap the cable under the back.</p>
+      </article>
+      <article class="beat" data-at="0.84">
+        <h3>Fold the tabs</h3>
+        <p>Fold the metal tabs down, one at a time, onto the back board. If a tab lands on the Pi, the hole is in the wrong place. Don't bend the tab harder to compensate. Then plug the supply into the wall, and turn the frame over.</p>
+      </article>
+      <aside class="note note-win">
+        <p><strong>You'll know it worked when</strong> the tabs are down, the cable leaves through the hole, and the picture is still on the glass. Put it somewhere the sun doesn't bake it. To change the photo later, the phone has to be on the same Wi-Fi, at <kbd>http://<span class="host">pictureframe</span>.local</kbd>.</p>
+      </aside>
+      <aside class="note">
+        <p><strong>Photos from outside the house.</strong> This frame is for the home Wi-Fi. If you later want people to email a photo from anywhere, a free project called <a href="https://github.com/ozh/cadrephoto/">Cadrephoto</a> does that for this same screen, this same Pi, and this size of IKEA frame. It needs an email account of its own, and it replaces the phone page rather than sitting beside it.</p>
+      </aside>
+    </section>
+
+    <section class="step" id="pieces" data-pose="pieces" data-sheet="13" data-name="Make the kit" data-caption="Not a template. Measure the parts in front of you.">
+      <header class="step-head">
+        <span class="letter">+</span>
+        <div>
+          <p class="time">For a from-scratch build</p>
+          <h2>Cut the pieces</h2>
+        </div>
+      </header>
+      <p>If the foam and the back board arrived already cut, you don't need this page. A gift kit is prepared so the builder never uses a knife.</p>
+      <aside class="note note-care">
+        <p><strong>Measure the parts in front of you.</strong> The drawing shows which piece is which. It is not a template, and the hole in it is not a cutting guide. Published sizes are below so you know what you bought. They are not a substitute for a ruler.</p>
+      </aside>
+      <ol class="actions">
+        <li>Cut the 2 mm black foam so it sits inside the back of the frame. One sheet, 22.5 by 30 cm, is enough. The barcode sticker will not peel cleanly, so cut around it.</li>
+        <li>With the power unplugged, lay the Pi over its socket on the back of the screen and draw round it. Add about 5 mm of spare room all the way around. The screen can shift a few millimetres in the frame, and a tight hole will miss.</li>
+        <li>Cut that hole in the foam, and the same hole in the frame's back board, so the Pi and the power cable can leave through the back.</li>
+        <li>Glue four thin card strips to the inside edge of the frame, one on each side. The board is a few millimetres smaller than the opening, about 3 mm a side, so without the strips it sits off-centre. Try the screen before the glue dries. Don't put adhesive on the screen's circuit board.</li>
+        <li>The paper mount's window is 14 cm high by 9 cm wide. The visible picture is about 160 by 96 mm, so the mount crops it. Leave the mount out, or cut the window larger before you build.</li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>Piece</th><th>Published size</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>RÖDALM outside</td><td>20 × 15 cm, about 3 cm deep</td></tr>
+          <tr><td>Frame opening</td><td>about 180 × 130 mm</td></tr>
+          <tr><td>Mount window</td><td>140 × 90 mm</td></tr>
+          <tr><td>Screen board</td><td>174.2 × 123.2 mm</td></tr>
+          <tr><td>Visible picture</td><td>about 160 × 96 mm, 800 × 480 pixels</td></tr>
+          <tr><td>Pi Zero 2 W</td><td>65 × 30 mm</td></tr>
+          <tr><td>Foam sheet</td><td>22.5 × 30 cm, 2 mm thick</td></tr>
+        </tbody>
+      </table>
+      <p>The Pi stands a little proud of the back once it is plugged in. The hole is there so the back board can close around it. Confirm the height against your own boards before you decide the hole is big enough.</p>
+    </section>
+
+    <section class="step" id="stuck" data-pose="stuck" data-sheet="14" data-name="Stuck" data-caption="The usual stops, and where the fix lives.">
+      <header class="step-head">
+        <span class="letter">?</span>
+        <div>
+          <p class="time">When something sulks</p>
+          <h2>If you're stuck</h2>
+        </div>
+      </header>
+      <p>Find the sentence that matches, then jump back to the fix. The screen taking half a minute, and flashing while it does it, is not a fault.</p>
+      <ul class="jump-list">
+        <li><a href="#stuck-pins">A pin bent while you were hammering.</a></li>
+        <li><a href="#stuck-find">The laptop can't find the Pi, or the Wi-Fi never joins.</a></li>
+        <li><a href="#stuck-module">Python says there is no module named inky.</a></li>
+        <li><a href="#stuck-detect">It failed to detect an Inky board.</a></li>
+        <li><a href="#stripes">The picture doesn't change. Wait out the refresh before you assume it failed.</a></li>
+        <li><a href="#stuck-heic">Your own photo won't open.</a></li>
+        <li><a href="#stuck-phone">The phone page won't load, or InkyPi isn't running.</a></li>
+        <li><a href="#stuck-eeprom">The log says no EEPROM, or it can't find a driver for this Spectra screen.</a></li>
+      </ul>
+      <p>A wrong password at the <kbd>$</kbd> prompt is the Pi password from Imager. <kbd>sudo</kbd> asks for that same password, and it won't show the letters. If you have forgotten it, the clean repair is to write the card again. That does erase the software you installed, so it is a last resort, not a first one.</p>
+    </section>
+
+    <footer class="footer">
+      <p>Commands checked on 17 December 2026 against <a href="https://learn.pimoroni.com/article/getting-started-with-inky-impression">Pimoroni's Inky Impression guide</a>, the <a href="https://github.com/pimoroni/inky">inky examples</a>, <a href="https://www.raspberrypi.com/documentation/computers/imager.html">Raspberry Pi Imager</a>, and <a href="https://github.com/fatihak/InkyPi">InkyPi</a>. Shops and software move. If a button in an app doesn't match the words here, follow the screen. The job of the step stays the same.</p>
+      <p><a href="card.html">Printable card for the box</a>. Parts to buy are in the project readme.</p>
+    </footer>
+  </main>
+  <script src="js/manual.js"></script>
+</body>
+</html>
