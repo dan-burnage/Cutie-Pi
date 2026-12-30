@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cutie-Pi card</title>
-  <link rel="icon" href="favicon.svg">
+  <link rel="icon" href="images/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: light; }
     body {
@@ -15,22 +15,23 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #d9d2c6;
-      font-family: Outfit, "Avenir Next", sans-serif;
-      color: #1c1916;
+      background: #fff;
+      font-family: "Google Sans", "Helvetica Neue", sans-serif;
+      color: #161616;
     }
     .card {
       width: min(92vw, 380px);
       aspect-ratio: 148 / 210;
-      background: #efeae0;
+      background: #fff;
+      border: 1px solid #161616;
       padding: 28px 26px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 16px 40px rgba(28, 25, 22, 0.12);
     }
     h1 {
-      font-family: Fraunces, Palatino, serif;
-      font-weight: 600;
+      font-family: "Google Sans", "Helvetica Neue", sans-serif;
+      font-weight: 700;
       font-size: 3rem;
       letter-spacing: -0.04em;
       line-height: 0.9;
@@ -47,9 +48,9 @@
     button {
       margin-top: 18px;
       border: 0;
-      background: #1c1916;
-      color: #efeae0;
-      font: 500 0.95rem/1 Outfit, sans-serif;
+      background: #161616;
+      color: #fff;
+      font: 500 0.95rem/1 "Google Sans", sans-serif;
       padding: 10px 14px;
       cursor: pointer;
     }
@@ -63,9 +64,9 @@
 </head>
 <body>
   <article class="card">
-    <img class="mark" src="images/logo.svg" alt="" width="76" height="76">
+    <img class="mark" src="images/logo.png" alt="" width="76" height="76">
     <h1>Cutie-Pi</h1>
-    <p>A picture frame to build. Open the guide, start at the pins, and take the long way if you want the nicer afternoon.</p>
+    <p>A picture frame to build. Open the guide and start at the pins. Set aside an afternoon.</p>
     <img class="qr" src="images/qr.svg" alt="QR code for the build guide">
     <p class="url">dan-burnage.github.io/Cutie-Pi</p>
     <p>If the screen already shows a picture, that is normal. Have a small hammer ready.</p>

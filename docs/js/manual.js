@@ -33,7 +33,7 @@
     if (!hostOk || !userOk) {
       nameHint.textContent = "Letters and numbers only, no spaces. The commands are still using the last names that will work.";
     } else {
-      nameHint.textContent = "The yellow words in the commands follow these two names. Type the same ones into Imager.";
+      nameHint.textContent = "The black words in the commands follow these two names. Type the same ones into Imager.";
     }
     try {
       if (hostOk) localStorage.setItem("cutiepi-host", host);
@@ -110,11 +110,8 @@
   var CX = 100, CZ = 75;
 
   var GEO = {
-    frameS: { w: FW, d: FB, h: 16, fill: "#f3e2c6", kind: "railX" },
-    frameN: { w: FW, d: FB, h: 16, fill: "#f3e2c6", kind: "railX" },
-    frameW: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0", kind: "railZ" },
-    frameE: { w: FB, d: FD - FB * 2, h: 16, fill: "#e7d3b0", kind: "railZ" },
-    glass: { w: FW - FB * 2 + 4, d: FD - FB * 2 + 4, h: 1.1, fill: "#d7e7f3" },
+    frame: { w: FW, d: FD, h: 16, fill: "#f3e2c6", kind: "frame" },
+    glass: { w: FW - FB * 2 - 2, d: FD - FB * 2 - 2, h: 1.1, fill: "#e7f2f8" },
     screen: { w: SW, d: SD, h: SH, fill: "#1b1d1c" },
     socket: { w: 50.8, d: 5.4, h: 2.2, fill: "#141414" },
     pi: { w: PW, d: PD, h: PH, fill: "#1f7a3a" },
@@ -138,7 +135,7 @@
 
   var IDS = Object.keys(GEO);
   var GOTO = {
-    frameS: "start", frameN: "start", frameW: "frame", frameE: "frame", glass: "frame",
+    frame: "start", glass: "frame",
     screen: "stripes", socket: "join", pi: "pins", chip: "pins", header: "pins",
     portHdmi: "pins", portUsb: "join", portPwr: "connect",
     wood: "pins", block: "pins", hammerA: "pins", hammerH: "pins",
@@ -146,10 +143,7 @@
     phone: "phone", psu: "connect"
   };
   var TITLES = {
-    frameS: "The birch frame",
-    frameN: "The birch frame",
-    frameW: "The birch frame",
-    frameE: "The birch frame",
+    frame: "The birch frame",
     glass: "The glass sits in the rebate. The drawing is not a cutting template.",
     screen: "The Inky screen. It may already show a picture.",
     socket: "The socket on the screen. The long pins press in here.",
@@ -240,14 +234,14 @@
   }
 
   function sceneFace(pose) {
-    return pose === "stripes" || pose === "photo" || pose === "phone" || pose === "stuck" || pose === "copies"
+    return pose === "intro" || pose === "stripes" || pose === "photo" || pose === "phone" || pose === "stuck" || pose === "copies"
       ? "front" : "back";
   }
 
   function blank() {
     var part = { x: 0, y: 0, z: 0, op: 0 };
     var s = {
-      yaw: 0, labels: 0, mode: "photo", face: "back",
+      yaw: 0, pitch: 0, labels: 0, mode: "photo", face: "back",
       headerGap: 0, cardNudge: 0, cardOp: 0, cable: 0,
       phoneOp: 0, hammerOp: 0, woodOp: 0, bob: 0
     };
@@ -258,14 +252,11 @@
 
   function finish(s) {
     var f = s.frame;
-    s.frameS = { x: f.x, y: f.y, z: f.z, op: f.op };
-    s.frameN = { x: f.x, y: f.y, z: f.z + FD - FB, op: f.op };
-    s.frameW = { x: f.x, y: f.y, z: f.z + FB, op: f.op };
-    s.frameE = { x: f.x + FW - FB, y: f.y, z: f.z + FB, op: f.op };
+    s.frame = { x: f.x, y: f.y, z: f.z, op: f.op };
     s.glass = {
-      x: f.x + FB - 2,
+      x: f.x + FB + 1,
       y: f.y + 1.5,
-      z: f.z + FB - 2,
+      z: f.z + FB + 1,
       op: f.op > 0.04 ? Math.min(0.78, f.op) : 0
     };
     s.header = {
@@ -314,7 +305,13 @@
       z: s.hammerA.z + 2.6,
       op: s.hammerOp || 0
     };
-    s.phone = { x: f.x - 58, y: 0, z: f.z + 28, op: s.phoneOp || 0 };
+    var phoneFlip = (s.pitch || 0) > Math.PI / 2;
+    s.phone = {
+      x: f.x - 74,
+      y: phoneFlip ? -GEO.phone.h : 0,
+      z: f.z + 18,
+      op: s.phoneOp || 0
+    };
     s.psu = {
       x: s.pi.x + PW + 28,
       y: 0,
@@ -322,7 +319,7 @@
       op: Math.max(s.cable || 0, s.psuOp || 0)
     };
     var packed = {
-      yaw: s.yaw, labels: s.labels || 0, mode: s.mode, face: s.face || "back", cable: s.cable || 0, parts: {}
+      yaw: s.yaw, pitch: s.pitch || 0, labels: s.labels || 0, mode: s.mode, face: s.face || "back", cable: s.cable || 0, parts: {}
     };
     IDS.forEach(function (id) { packed.parts[id] = s[id]; });
     packed.pi = s.pi;
@@ -428,18 +425,20 @@
       s.back.op = 0;
       s.frame.op = 0.9;
       s.phoneOp = Math.max(0.35, ease(clamp(t / 0.32)));
-      s.yaw = -0.62;
+      s.yaw = 0.24;
       s.mode = "photo";
     } else if (name === "intro") {
-      s = adopt(1);
-      s.labels = 1;
-      s.yaw = -0.5;
+      s = adopt(0);
+      s.pi.op = 0;
+      s.foam.op = 0;
+      s.back.op = 0;
+      s.yaw = mix(-0.42, 0.08, t);
       s.mode = "photo";
     } else if (name === "box") {
-      s = adopt(0.94);
+      s = adopt(1);
       s.labels = 1;
-      s.yaw = -0.28;
-      s.mode = "photo";
+      s.yaw = -0.46;
+      s.mode = "blank";
     } else if (name === "library") {
       s = adopt(0.22);
       s.foam.op = 0;
@@ -463,6 +462,7 @@
       s.mode = "photo";
     }
     s.face = sceneFace(name);
+    s.pitch = s.face === "front" ? Math.PI : 0;
     return finish(s);
   }
 
@@ -479,10 +479,11 @@
     });
     return {
       yaw: mix(a.yaw, b.yaw, t),
+      pitch: mix(a.pitch || 0, b.pitch || 0, t),
       labels: mix(a.labels, b.labels, t),
       cable: mix(a.cable, b.cable, t),
       mode: t < 0.5 ? a.mode : b.mode,
-      face: t < 0.5 ? a.face : b.face,
+      face: mix(a.pitch || 0, b.pitch || 0, t) > Math.PI / 2 ? "front" : "back",
       parts: parts,
       pi: {
         x: mix(a.pi.x, b.pi.x, t),
@@ -511,12 +512,14 @@
     var local = clamp((focus - cur.top) / span);
     var sceneState;
     var shownLocal = local;
-    if (next && local > 1 - BLEND) {
-      var u = ease((local - (1 - BLEND)) / BLEND);
+    var nextFace = next ? pose(next.pose, 0).face : null;
+    var blend = next && pose(cur.pose, 1).face !== nextFace ? 0.46 : BLEND;
+    if (next && local > 1 - blend) {
+      var u = ease((local - (1 - blend)) / blend);
       sceneState = mixScene(pose(cur.pose, 1), pose(next.pose, 0), u);
       shownLocal = 1;
     } else {
-      shownLocal = clamp(local / (1 - BLEND));
+      shownLocal = clamp(local / (1 - blend));
       sceneState = pose(cur.pose, shownLocal);
     }
     sceneState.step = cur.el;
@@ -533,6 +536,7 @@
 
   var pointer = { x: 0, y: 0 };
   var pointerYaw = 0;
+  var viewPitch = 0;
   var hoverTitle = "";
   var world = el("g");
   var gridG = el("g");
@@ -549,10 +553,30 @@
     var dx = p.x - CX, dz = p.z - CZ;
     var x = CX + dx * c - dz * sn;
     var z = CZ + dx * sn + dz * c;
-    return {
-      x: (x - z) * Math.cos(ANG),
-      y: (x + z) * Math.sin(ANG) - p.y
-    };
+    var cp = Math.cos(viewPitch), sp = Math.sin(viewPitch);
+    var zc = z - CZ;
+    var yc = p.y - 8;
+    var y2 = 8 + yc * cp - zc * sp;
+    var z2 = CZ + yc * sp + zc * cp;
+    var sx = (x - z2) * Math.cos(ANG);
+    var sy = (x + z2) * Math.sin(ANG) - y2;
+    var away = -((x + z2) * 0.22) - y2 * 0.08;
+    var persp = 640 / (640 + away);
+    return { x: sx * persp, y: sy * persp, depth: away };
+  }
+
+  function towardCamera(nx, ny, nz, yaw) {
+    var c = Math.cos(yaw), s = Math.sin(yaw);
+    var rx = nx * c + nz * s;
+    var rz = -nx * s + nz * c;
+    var cp = Math.cos(viewPitch), sp = Math.sin(viewPitch);
+    var ry2 = ny * cp - rz * sp;
+    var rz2 = ny * sp + rz * cp;
+    return rx + ry2 + rz2 > 0.02;
+  }
+
+  function topFacesCamera(part, geo, yaw) {
+    return towardCamera(0, 1, 0, yaw);
   }
 
   function rotNormal(nx, nz, yaw) {
@@ -566,12 +590,12 @@
   }
 
   function paintSort(part, geo, yaw) {
-    var c = Math.cos(yaw), s = Math.sin(yaw);
-    var dx = (part.x + geo.w * 0.5) - CX;
-    var dz = (part.z + geo.d * 0.5) - CZ;
-    var rx = CX + dx * c - dz * s;
-    var rz = CZ + dx * s + dz * c;
-    return (rx + rz) + (part.y + geo.h) * 4;
+    var mid = project({
+      x: part.x + geo.w * 0.5,
+      y: part.y + geo.h * 0.5,
+      z: part.z + geo.d * 0.5
+    }, yaw);
+    return -mid.depth;
   }
 
   function boxFace(part, geo, which) {
@@ -608,16 +632,16 @@
     return list;
   }
 
-  var LOGO_BOX = { x: 0, y: 0, w: 753, h: 676 };
+  var LOGO_BOX = { x: 0, y: 0, w: 806, h: 806 };
 
   function makeMark() {
-    var g = el("g", { class: "mark" });
-    var src = document.getElementById("logo-mark");
-    if (!src) return g;
-    var copy = document.importNode(src, true);
-    copy.removeAttribute("id");
-    g.appendChild(copy);
-    return g;
+    var image = el("image", { class: "logo-decal" });
+    image.setAttribute("href", "images/logo.png");
+    image.setAttributeNS("http://www.w3.org/1999/xlink", "href", "images/logo.png");
+    image.setAttribute("width", "806");
+    image.setAttribute("height", "806");
+    image.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    return image;
   }
 
   function buildParts() {
@@ -629,17 +653,29 @@
       var sideNZ = el("path", { class: "solid" });
       var sideX = el("path", { class: "solid" });
       var sideZ = el("path", { class: "solid" });
+      var bottom = el("path", { class: "solid" });
       var top = el("path", { class: "solid" });
       g.appendChild(sideNX);
       g.appendChild(sideNZ);
       g.appendChild(sideX);
       g.appendChild(sideZ);
+      g.appendChild(bottom);
       g.appendChild(top);
-      var node = { g: g, sideNX: sideNX, sideNZ: sideNZ, sideX: sideX, sideZ: sideZ, top: top, decals: [] };
+      var node = { g: g, sideNX: sideNX, sideNZ: sideNZ, sideX: sideX, sideZ: sideZ, bottom: bottom, top: top, decals: [] };
       if (id === "screen") {
         node.panel = el("path", { class: "art" });
         g.appendChild(node.panel);
         node.stripes = makeArt(g, 6);
+      }
+      if (id === "frame") {
+        node.innerNX = el("path", { class: "solid" });
+        node.innerX = el("path", { class: "solid" });
+        node.innerNZ = el("path", { class: "solid" });
+        node.innerZ = el("path", { class: "solid" });
+        g.appendChild(node.innerNX);
+        g.appendChild(node.innerX);
+        g.appendChild(node.innerNZ);
+        g.appendChild(node.innerZ);
       }
       if (id === "screen" || id === "phone") {
         node.mark = makeMark();
@@ -820,6 +856,21 @@
     placeMark(image, at(u0, v0), at(u1, v0), at(u0, v1), show);
   }
 
+  function placeOnBottom(image, part, geo, yaw, u0, v0, u1, v1, show) {
+    var y = part.y - 0.45;
+    function at(u, v) {
+      return project({ x: part.x + u * geo.w, y: y, z: part.z + v * geo.d }, yaw);
+    }
+    placeMark(image, at(u0, v1), at(u1, v1), at(u0, v0), show);
+  }
+
+  function polyUVBottom(part, geo, points) {
+    var y = part.y - 0.3;
+    return [points.map(function (pt) {
+      return [part.x + pt[0] * geo.w, y, part.z + (1 - pt[1]) * geo.d];
+    })];
+  }
+
   function placeOnFront(image, part, geo, yaw, u0, v0, u1, v1, show) {
     var z = part.z - 0.35;
     function at(u, v) {
@@ -829,46 +880,78 @@
   }
 
   function placeOnPhone(image, part, geo, yaw, show) {
-    var score = -Math.sin(yaw) + Math.cos(yaw);
-    var z = score >= 0 ? part.z + geo.d + 0.4 : part.z - 0.4;
+    var z = towardCamera(0, 0, 1, yaw) ? part.z + geo.d + 0.4 : part.z - 0.4;
+    var yA = part.y;
+    var yB = part.y + geo.h;
+    var midA = project({ x: part.x + geo.w / 2, y: yA, z: z }, yaw);
+    var midB = project({ x: part.x + geo.w / 2, y: yB, z: z }, yaw);
+    var yTop = midA.y <= midB.y ? yA : yB;
+    var yBot = midA.y <= midB.y ? yB : yA;
+    var xA = part.x;
+    var xB = part.x + geo.w;
+    var leftProbe = project({ x: xA, y: yTop, z: z }, yaw);
+    var rightProbe = project({ x: xB, y: yTop, z: z }, yaw);
+    var xLeft = leftProbe.x <= rightProbe.x ? xA : xB;
+    var xRight = leftProbe.x <= rightProbe.x ? xB : xA;
     var side = Math.min(geo.w * 0.72, geo.h * 0.42);
-    var x0 = part.x + (geo.w - side) / 2;
-    var top = part.y + geo.h * 0.72;
-    var p00 = project({ x: x0, y: top, z: z }, yaw);
-    var p10 = project({ x: x0 + side, y: top, z: z }, yaw);
-    var p01 = project({ x: x0, y: top - side, z: z }, yaw);
-    if (score < 0) {
-      var swap = p00;
-      p00 = p10;
-      p10 = swap;
-    }
-    placeMark(image, p00, p10, p01, show);
+    var inset = (geo.w - side) / 2;
+    var x0 = xLeft + (xRight - xLeft) * (inset / geo.w);
+    var x1 = xLeft + (xRight - xLeft) * ((inset + side) / geo.w);
+    var yLogoTop = yTop + (yBot - yTop) * 0.22;
+    var yLogoBot = yLogoTop + (yBot - yTop) * (side / geo.h);
+    placeMark(
+      image,
+      project({ x: x0, y: yLogoTop, z: z }, yaw),
+      project({ x: x1, y: yLogoTop, z: z }, yaw),
+      project({ x: x0, y: yLogoBot, z: z }, yaw),
+      show
+    );
     if (image && show) image.parentNode.appendChild(image);
   }
 
   function paintDetails(id, part, geo, yaw, state, node, parts) {
-    if (id === "screen" && state.face === "front") return;
     var y = part.y + geo.h + 0.45;
-    if (geo.kind === "railX" || geo.kind === "railZ") {
+    if (id === "screen" && state.face === "front" && !topFacesCamera(part, geo, yaw)) {
+      return;
+    }
+    if (id === "frame") {
       var strips = [];
-      if (geo.kind === "railX") {
-        var innerZ = id === "frameS" ? part.z + geo.d - 1.2 : part.z + 1.2;
-        strips.push([[part.x + FB, y, innerZ], [part.x + geo.w - FB, y, innerZ]]);
-        for (var g = 1; g <= 3; g++) {
-          strips.push([[part.x + 8, y, part.z + g * geo.d / 4], [part.x + geo.w - 8, y, part.z + g * geo.d / 4]]);
-        }
-      } else {
-        var innerX = id === "frameW" ? part.x + geo.w - 1.2 : part.x + 1.2;
-        strips.push([[innerX, y, part.z + 2], [innerX, y, part.z + geo.d - 2]]);
-        for (var n = 1; n <= 2; n++) {
-          strips.push([[part.x + n * geo.w / 3, y, part.z + 6], [part.x + n * geo.w / 3, y, part.z + geo.d - 6]]);
-        }
+      y = topFacesCamera(part, geo, yaw) ? part.y + geo.h + 0.45 : part.y - 0.35;
+      var x0 = part.x, x1 = part.x + geo.w, z0 = part.z, z1 = part.z + geo.d;
+      strips.push([
+        [x0 + FB, y, z0 + FB],
+        [x1 - FB, y, z0 + FB],
+        [x1 - FB, y, z1 - FB],
+        [x0 + FB, y, z1 - FB],
+        [x0 + FB, y, z0 + FB]
+      ]);
+      for (var g = 1; g <= 4; g++) {
+        var wobble = (g % 2) * 1.2;
+        var gz = z0 + g * FB / 5;
+        strips.push([
+          [x0 + 5, y, gz],
+          [x0 + geo.w * 0.38, y, gz + wobble],
+          [x0 + geo.w * 0.7, y, gz - wobble * 0.5],
+          [x1 - 5, y, gz]
+        ]);
+        var gzN = z1 - g * FB / 5;
+        strips.push([
+          [x0 + 5, y, gzN],
+          [x0 + geo.w * 0.4, y, gzN - wobble],
+          [x1 - 5, y, gzN]
+        ]);
       }
-      paintLines(takeDecals(node, 1)[0], strips, yaw, "#b08968");
+      for (var n = 1; n <= 3; n++) {
+        var gx = x0 + n * FB / 4;
+        strips.push([[gx, y, z0 + FB + 3], [gx + ((n % 2) ? 0.8 : -0.6), y, z1 - FB - 3]]);
+        var gxE = x1 - n * FB / 4;
+        strips.push([[gxE, y, z0 + FB + 3], [gxE + ((n % 2) ? -0.7 : 0.5), y, z1 - FB - 3]]);
+      }
+      paintLines(takeDecals(node, 1)[0], strips, yaw, "#a67c52");
       return;
     }
     if (id === "pi") {
-      var dec = takeDecals(node, 6);
+      var dec = takeDecals(node, 8);
       var holes = [];
       for (var row = 0; row < 2; row++) {
         for (var i = 0; i < 20; i++) {
@@ -876,18 +959,21 @@
         }
       }
       paintFill(dec[0], holes, yaw, "#0d2416");
-      paintFill(dec[1], topRect(part, geo, 2.2, 17, 12, 9), yaw, "#c47b45");
-      paintFill(dec[2], topRect(part, geo, 18, 16, 8, 3.2), yaw, "#111");
-      paintFill(dec[3], topRect(part, geo, 40, 8, 18, 14), yaw, "#d5d8de");
-      paintLines(dec[4], [
-        [[part.x + 42, y, part.z + 11], [part.x + 52, y, part.z + 11]],
-        [[part.x + 42, y, part.z + 14], [part.x + 56, y, part.z + 14]],
-        [[part.x + 42, y, part.z + 17], [part.x + 50, y, part.z + 17]],
-        [[part.x + 5, y, part.z + 27], [part.x + geo.w - 5, y, part.z + 27]],
-        [[part.x + 8, y, part.z + 10], [part.x + 16, y, part.z + 18]],
-        [[part.x + 8, y, part.z + 18], [part.x + 16, y, part.z + 10]]
-      ], yaw, "rgba(255,255,255,0.65)");
-      paintLines(dec[5], [[
+      paintFill(dec[1], topRect(part, geo, 1.2, 12.5, 4.2, 8.5), yaw, "#1a1a1a");
+      paintFill(dec[2], topRect(part, geo, 22, 12, 16, 12), yaw, "#c5c9d0");
+      paintFill(dec[3], topRect(part, geo, 40.5, 13.5, 9, 7), yaw, "#2a2a2a");
+      paintFill(dec[4], topRect(part, geo, 52, 11, 6.5, 8), yaw, "#d7c27a");
+      paintFill(dec[5], topRect(part, geo, geo.w - 3.2, 12, 2.4, 7), yaw, "#111");
+      paintLines(dec[6], [
+        [[part.x + 8, y, part.z + 12], [part.x + 20, y, part.z + 12]],
+        [[part.x + 8, y, part.z + 15], [part.x + 18, y, part.z + 15]],
+        [[part.x + 24, y, part.z + 26], [part.x + 48, y, part.z + 26]],
+        [[part.x + 40, y, part.z + 22], [part.x + 40, y, part.z + 26]],
+        [[part.x + 5, y, part.z + 27.2], [part.x + geo.w - 5, y, part.z + 27.2]],
+        [[part.x + 26, y, part.z + 16], [part.x + 34, y, part.z + 16]],
+        [[part.x + 26, y, part.z + 19], [part.x + 34, y, part.z + 19]]
+      ], yaw, "rgba(232, 214, 150, 0.85)");
+      paintLines(dec[7], [[
         [part.x + 1.4, y, part.z + 1.4],
         [part.x + geo.w - 1.4, y, part.z + 1.4],
         [part.x + geo.w - 1.4, y, part.z + geo.d - 1.4],
@@ -898,25 +984,48 @@
     }
     if (id === "screen") {
       var lifted = parts.pi.op > 0.45 && parts.pi.y > part.y + geo.h + 6;
-      var decs = takeDecals(node, 3);
+      var decs = takeDecals(node, 5);
       var buttons = [];
-      for (var b = 0; b < 4; b++) buttons.push(disk(y, part.x + 22 + b * 16, part.z + geo.d - 7, 3.1));
-      paintFill(decs[0], buttons, yaw, "#2a2a2a");
+      for (var b = 0; b < 4; b++) buttons.push(disk(y, part.x + 10, part.z + 22 + b * 18, 3.2));
+      paintFill(decs[0], buttons, yaw, "#2c2c2c");
+      var holesInk = [
+        disk(y, part.x + 8, part.z + 8, 1.5),
+        disk(y, part.x + geo.w - 8, part.z + 8, 1.5),
+        disk(y, part.x + 8, part.z + geo.d - 8, 1.5),
+        disk(y, part.x + geo.w - 8, part.z + geo.d - 8, 1.5)
+      ];
+      paintFill(decs[1], holesInk, yaw, "#0c0c0c");
+      paintFill(decs[2], topRect(part, geo, geo.w * 0.38, 3.2, 28, 4.2), yaw, "#c6a15a");
       var footX = (piX - screenX);
       var footZ = (piZ - screenZ);
-      paintLines(decs[1], [[
+      paintLines(decs[3], [[
         [part.x + footX, y, part.z + footZ],
         [part.x + footX + PW, y, part.z + footZ],
         [part.x + footX + PW, y, part.z + footZ + PD],
         [part.x + footX, y, part.z + footZ + PD],
         [part.x + footX, y, part.z + footZ]
-      ]], yaw, "#f0c400", lifted ? "3 2" : "");
-      decs[1].style.display = lifted ? "" : "none";
-      paintLines(decs[2], [
-        [[part.x + 14, y, part.z + 8], [part.x + 34, y, part.z + 8]],
-        [[part.x + 16, y, part.z + 12], [part.x + 42, y, part.z + 12]],
-        [[part.x + 12, y, part.z + geo.d - 12], [part.x + geo.w - 12, y, part.z + geo.d - 12]]
-      ], yaw, "rgba(255,255,255,0.35)");
+      ]], yaw, lifted ? "#d7264a" : "rgba(255,255,255,0.55)", lifted ? "3 2" : "");
+      paintLines(decs[4], [
+        [[part.x + 18, y, part.z + 16], [part.x + 36, y, part.z + 16]],
+        [[part.x + 18, y, part.z + 20], [part.x + 48, y, part.z + 20]],
+        [[part.x + footX + 8, y, part.z + footZ + 8], [part.x + footX + 22, y, part.z + footZ + 8]],
+        [[part.x + 16, y, part.z + geo.d - 14], [part.x + geo.w - 16, y, part.z + geo.d - 14]]
+      ], yaw, "rgba(255,255,255,0.38)");
+      return;
+    }
+    if (id === "foam") {
+      var specks = [];
+      for (var s = 0; s < 18; s++) {
+        specks.push(disk(y, part.x + 10 + (s * 17) % (geo.w - 20), part.z + 8 + (s * 11) % (geo.d - 16), 0.7));
+      }
+      paintFill(takeDecals(node, 1)[0], specks, yaw, "#3a3a3a");
+      return;
+    }
+    if (id === "glass") {
+      paintLines(takeDecals(node, 1)[0], [[
+        [part.x + 8, y, part.z + 10],
+        [part.x + 28, y, part.z + geo.d - 12]
+      ]], yaw, "rgba(255,255,255,0.7)");
       return;
     }
     if (id === "wood" || id === "block") {
@@ -974,6 +1083,7 @@
   function paint(state) {
     if (!scene) return;
     var yaw = state.yaw + pointerYaw;
+    viewPitch = state.pitch || 0;
     var parts = state.parts;
     gridLines.forEach(function (item) {
       var a = project(item.a, yaw), b = project(item.b, yaw);
@@ -1023,10 +1133,9 @@
         ]);
         node.top.setAttribute("fill-rule", "evenodd");
       }
-      var railEnd = geo.kind === "railZ";
       var topFill = geo.fill;
-      if (id === "portPwr" && state.cable > 0.15) topFill = "#ffdb00";
-      if (id === "screen" && state.face === "front") topFill = "#111315";
+      if (id === "portPwr" && state.cable > 0.15) topFill = "#d7264a";
+      if (id === "screen") topFill = "#1a1c1b";
 
       function drawSide(path, which, shadeAmt) {
         var nx = 0, nz = 0;
@@ -1034,9 +1143,7 @@
         else if (which === "nx") nx = -1;
         else if (which === "pz") nz = 1;
         else nz = -1;
-        var showSide = faceLit(nx, nz, yaw);
-        if (railEnd && (which === "pz" || which === "nz")) showSide = false;
-        if (!showSide) {
+        if (!towardCamera(nx, 0, nz, yaw)) {
           path.style.display = "none";
           return;
         }
@@ -1049,28 +1156,88 @@
       drawSide(node.sideNX, "nx", -28);
       drawSide(node.sideZ, "pz", -18);
       drawSide(node.sideNZ, "nz", -24);
-      node.top.setAttribute("d", pathOf(ringsTop, yaw));
-      node.top.setAttribute("fill", topFill);
+      var ringsBottom = [[
+        [part.x, part.y, part.z],
+        [part.x, part.y, part.z + geo.d],
+        [part.x + geo.w, part.y, part.z + geo.d],
+        [part.x + geo.w, part.y, part.z]
+      ]];
+      if (id === "frame") {
+        var ix0 = part.x + FB, ix1 = part.x + geo.w - FB;
+        var iz0 = part.z + FB, iz1 = part.z + geo.d - FB;
+        var fy0 = part.y, fy1 = part.y + geo.h;
+        function drawInner(path, nx, nz, ring, shadeAmt) {
+          if (!towardCamera(nx, 0, nz, yaw)) {
+            path.style.display = "none";
+            return;
+          }
+          path.style.display = "";
+          path.setAttribute("d", pathOf([ring], yaw));
+          path.setAttribute("fill", shade(geo.fill, shadeAmt));
+        }
+        drawInner(node.innerZ, 0, 1, [[ix0, fy0, iz0], [ix1, fy0, iz0], [ix1, fy1, iz0], [ix0, fy1, iz0]], -42);
+        drawInner(node.innerNZ, 0, -1, [[ix1, fy0, iz1], [ix0, fy0, iz1], [ix0, fy1, iz1], [ix1, fy1, iz1]], -34);
+        drawInner(node.innerX, 1, 0, [[ix0, fy0, iz1], [ix0, fy0, iz0], [ix0, fy1, iz0], [ix0, fy1, iz1]], -48);
+        drawInner(node.innerNX, -1, 0, [[ix1, fy0, iz0], [ix1, fy0, iz1], [ix1, fy1, iz1], [ix1, fy1, iz0]], -40);
+        ringsTop = [[
+          [part.x, y1, part.z],
+          [part.x + geo.w, y1, part.z],
+          [part.x + geo.w, y1, part.z + geo.d],
+          [part.x, y1, part.z + geo.d]
+        ], [
+          [ix0, y1, iz0],
+          [ix0, y1, iz1],
+          [ix1, y1, iz1],
+          [ix1, y1, iz0]
+        ]];
+        ringsBottom = [[
+          [part.x, part.y, part.z],
+          [part.x, part.y, part.z + geo.d],
+          [part.x + geo.w, part.y, part.z + geo.d],
+          [part.x + geo.w, part.y, part.z]
+        ], [
+          [ix0, part.y, iz0],
+          [ix1, part.y, iz0],
+          [ix1, part.y, iz1],
+          [ix0, part.y, iz1]
+        ]];
+        node.top.setAttribute("fill-rule", "evenodd");
+        node.bottom.setAttribute("fill-rule", "evenodd");
+      }
+      var showTop = towardCamera(0, 1, 0, yaw);
+      var showBottom = towardCamera(0, -1, 0, yaw);
+      node.top.style.display = showTop ? "" : "none";
+      node.bottom.style.display = showBottom ? "" : "none";
+      if (showTop) {
+        node.top.setAttribute("d", pathOf(ringsTop, yaw));
+        node.top.setAttribute("fill", topFill);
+        node.top.setAttribute("fill-opacity", id === "glass" ? "0.22" : "1");
+      }
+      if (showBottom) {
+        node.bottom.setAttribute("d", pathOf(ringsBottom, yaw));
+        node.bottom.setAttribute("fill", id === "screen" ? "#111315" : (id === "glass" ? "#e7f2f8" : shade(geo.fill, -16)));
+        node.bottom.setAttribute("fill-opacity", id === "glass" ? "0.22" : "1");
+      }
       world.appendChild(node.g);
 
       if (id === "screen") {
-        var onFront = state.face === "front";
+        var onFront = showBottom;
         var stripe = onFront && state.mode === "stripes";
         var photo = onFront && state.mode === "photo";
-        var poly = onFront ? polyUVFront : polyUV;
-        setPath(node.panel, pathOf(poly(part, geo, [[0.08, 0.1], [0.92, 0.1], [0.92, 0.8], [0.08, 0.8]]), yaw), "#f4f1ea", stripe || photo);
-        var colours = ["#1c1916", "#f7f4ee", "#d92b2b", "#f0c400", "#2f9e44", "#2f5bd7"];
+        var poly = polyUVBottom;
+        setPath(node.panel, pathOf(poly(part, geo, [[0.08, 0.1], [0.92, 0.1], [0.92, 0.8], [0.08, 0.8]]), yaw), "#f7f5f2", stripe || photo);
+        var colours = ["#1c1916", "#f7f5f2", "#d92b2b", "#f0c400", "#2f9e44", "#2f5bd7"];
         node.stripes.forEach(function (path, index) {
           var u0 = 0.1 + index * 0.136;
           var u1 = u0 + 0.136;
           setPath(path, pathOf(poly(part, geo, [[u0, 0.12], [u1, 0.12], [u1, 0.78], [u0, 0.78]]), yaw), colours[index], stripe);
         });
         if (!stripe && !photo) {
-          setPath(node.panel, "", "#f4f1ea", false);
+          setPath(node.panel, "", "#f7f5f2", false);
           node.stripes.forEach(function (path) { path.style.display = "none"; });
         }
         if (onFront) {
-          placeOnFront(node.mark, part, geo, yaw, 0.09, 0.2, 0.4, 0.66, photo);
+          placeOnBottom(node.mark, part, geo, yaw, 0.1, 0.22, 0.42, 0.68, photo);
         } else {
           node.mark.style.display = "none";
         }
@@ -1097,12 +1264,14 @@
         }
         node.pinPath.setAttribute("d", dPins);
       }
-      paintDetails(id, part, geo, yaw, state, node, parts);
+      if (topFacesCamera(part, geo, yaw)) paintDetails(id, part, geo, yaw, state, node, parts);
+      else if (id === "frame" && towardCamera(0, -1, 0, yaw)) paintDetails(id, part, geo, yaw, state, node, parts);
+      else node.decals.forEach(function (path) { path.style.display = "none"; });
       if (node.mark && node.mark.style.display !== "none") node.g.appendChild(node.mark);
     });
 
     var anchor = [
-      { id: "frameS", lift: -1 },
+      { id: "frame", lift: -1 },
       { id: "screen", lift: 48 },
       { id: "pi", lift: 90 },
       { id: "foam", lift: 150 },
@@ -1225,10 +1394,11 @@
     });
     return {
       yaw: mix(a.yaw, b.yaw, k),
+      pitch: mix(a.pitch || 0, b.pitch || 0, Math.min(1, k * 0.2)),
       labels: mix(a.labels, b.labels, k),
       cable: mix(a.cable || 0, b.cable || 0, k),
       mode: b.mode,
-      face: b.face,
+      face: (a.pitch || 0) + ((b.pitch || 0) - (a.pitch || 0)) * Math.min(1, k * 0.2) > Math.PI / 2 ? "front" : "back",
       parts: parts,
       pi: {
         x: mix(a.pi.x, b.pi.x, k),
@@ -1243,7 +1413,7 @@
   }
 
   function delta(a, b) {
-    var d = Math.abs(a.yaw - b.yaw) * 40 + Math.abs((a.labels || 0) - (b.labels || 0));
+    var d = Math.abs(a.yaw - b.yaw) * 40 + Math.abs((a.pitch || 0) - (b.pitch || 0)) * 80 + Math.abs((a.labels || 0) - (b.labels || 0));
     IDS.forEach(function (id) {
       var p = a.parts[id], q = b.parts[id];
       d += Math.abs(p.x - q.x) + Math.abs(p.y - q.y) + Math.abs(p.z - q.z) + Math.abs(p.op - q.op) * 30;
