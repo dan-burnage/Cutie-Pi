@@ -2,6 +2,7 @@
    The reference photos inform the shapes. All printing and grain are drawn here. */
 window.makeCutieParts = function (T) {
   const pi = Math.PI, tau = 2 * pi;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--raspberry').trim() || '#e84058';
   const group = () => new T.Group();
   const mat = (color, shininess = 15, specular = 0x242424, extra = {}) =>
     new T.MeshPhongMaterial({ color, shininess, specular, ...extra });
@@ -199,15 +200,14 @@ window.makeCutieParts = function (T) {
     slab(block,ink,body,.12,height-.12,.095);
     box(block,carbon,0,-2.59,1,50.5,.22,.45);
   }
-  function post(p,x,z,y,h,hex) {
-    const r = hex ? 2.55 : 2.71;
-    const body = hex ? contour(Array.from({length:6},(_,i)=>[x+r*Math.cos(i*pi/3),z+r*Math.sin(i*pi/3)]))
-      : new T.Shape().absarc(x,-z,r,0,tau);
+  function insert(p,x,z,y,h) {
+    const r = 2.71;
+    const body = new T.Shape().absarc(x,-z,r,0,tau);
     bore(body,x,z,1.27);
-    slab(p,hex ? carbon : brass,body,y,h,.09);
-    ring(p,hex ? tin : gold,x,z,y+h+.012,1.21,r-.38);
+    slab(p,brass,body,y,h,.09);
+    ring(p,gold,x,z,y+h+.012,1.21,r-.38);
     for (let i=1;i<=5;i++) {
-      const thread = mesh(p,hex ? tin : brass,new T.TorusGeometry(1.19,.083,6,28),x,z,y+h-i*.42);
+      const thread = mesh(p,brass,new T.TorusGeometry(1.19,.083,6,28),x,z,y+h-i*.42);
       thread.rotation.x = pi/2;
     }
   }
@@ -222,7 +222,7 @@ window.makeCutieParts = function (T) {
     const cross = [[-.33,-1.37],[.33,-1.37],[.33,-.33],[1.37,-.33],[1.37,.33],[.33,.33],
                    [.33,1.37],[-.33,1.37],[-.33,.33],[-1.37,.33],[-1.37,-.33],[-.33,-.33]];
     cap.holes.push(contour(cross,true));
-    slab(p,carbon,cap,.56,1.16,.16);
+    slab(p,mat(0x393a43,44,0xb5b6bc),cap,.56,1.16,.16);
     slab(p,shadow,contour(cross),.67,.025);
     return bake(p);
   }
@@ -460,9 +460,8 @@ window.makeCutieParts = function (T) {
     }
     slab(p,ink,board,-1.6,1.6,.08);
     print(p,87.1,61.6,.035,174.2,123.2,10,inkyPrint);
-    socket(p,55.1,26.4,6.4);
     for (const x of [26.1,84.1]) for (const z of [26.4,75.4]) {
-      post(p,x,z,0,5.4,false);
+      if(z>50) insert(p,x,z,0,5.4);
       ring(p,solder,x,z,.05,2.65,3.38);
     }
     for (let i=0;i<4;i++) {
@@ -554,55 +553,13 @@ window.makeCutieParts = function (T) {
         }
       }
     });
-    const lake = drawing(800,480,1,c=>{
-      const gradient=c.createLinearGradient(0,0,0,480);
-      ['#5ba9d2','#fcdea5','#fba869','#75c5bb','#1e7293'].forEach((col,i)=>{
-        gradient.addColorStop([0,.39,.59,.6,1][i],col);
-      });
-      c.fillStyle=gradient; c.fillRect(0,0,800,480);
-      c.fillStyle='#fff3c8'; c.beginPath(); c.arc(527,134,62,0,tau); c.fill();
-      for(const [points,col] of [
-        [[167,106,190,118,221,184,137,191,144,94,134],'#db8262'],
-        [[139,221,147,209,182,256,215,237,167,123,204],'#ae5056'],
-        [[122,163,217,244,227,274,257,203,240,194,148],'#435579'],
-        [[218,267,250,283,286,301,274,266,279,231,207],'#164962']
-      ]) {
-        c.fillStyle=col; c.beginPath(); c.moveTo(0,292);
-        points.forEach((h,j)=>c.lineTo(j*80,h));
-        c.lineTo(800,292); c.fill();
-      }
-      for(let i=0;i<1800;i++) {
-        const x=random()*800,y=random()*187+293;
-        c.fillStyle = Math.abs(x-527)<random()*(y-230)*.42 ? '#ffdf91b0' : '#fffbdc31';
-        c.fillRect(x,y,random()*36,.6+random()*1.7);
-      }
-      function pine(x,y,h) {
-        c.fillRect(x-h*.022,y-h,h*.044,h);
-        for(let i=0;i<5;i++) {
-          c.beginPath(); c.moveTo(x,y-h+i*h*.135);
-          c.lineTo(x-h*(.085+i*.028),y-h*.67+i*h*.155);
-          c.lineTo(x+h*(.085+i*.028),y-h*.67+i*h*.155); c.fill();
-        }
-      }
-      for(let j=0;j<2;j++) {
-        c.fillStyle=j ? '#092e42' : '#126069';
-        for(let i=0;i<200;i++) {
-          const x=random()*800,dist=Math.abs(x-450);
-          if (dist>175+j*70) pine(x,425-50*j+(410-dist)*.52,random()*dist*.46+35);
-        }
-      }
-      for (let i=0;i<3;i++) {
-        const x=240+i*30,y=91-Math.sin(i)*22;
-        c.strokeStyle='#152b43'; c.lineWidth=3; c.beginPath(); c.moveTo(x,y);
-        c.quadraticCurveTo(x+6,y-3,x+12,y+3); c.quadraticCurveTo(x+15,y-4,x+24,y-5); c.stroke();
-      }
-    });
+    const baby = drawing(800,480,1,c=>c.drawImage(window.cutieArt.baby,0,0,800,480));
     const stripes = drawing(800,480,1,c=>{
       ['#202229','#f7f2dd','#e7be29','#bb3932','#2b5585','#378363'].forEach((col,i)=>{
         c.fillStyle=col; c.fillRect(0,i*80,800,80);
       });
     });
-    return {lake,ship,stripes};
+    return {baby,ship,stripes};
   }
 
   function frame() {
@@ -639,11 +596,25 @@ window.makeCutieParts = function (T) {
     return bake(p);
   }
 
+  // Outside view, measured from the top left of the nominal back. The
+  // straight lead leaves through the face, so the bottom edge stays intact.
+  function accessHole() {
+    return contour([[21,23],[94,23],[94,62],[57,62],[57,111],
+      [41,111],[41,62],[21,62]],true);
+  }
+  function mount() {
+    const p=group(), card=rect(-89.65,-64.65,179.3,129.3,.28);
+    card.holes.push(rect(-70,-45,140,90,.08,true));
+    slab(p,mat(0xfbf9f0,4,0x111111),card,0,1.2,.14);
+    return bake(p);
+  }
   function backBoard() {
     const p=group(), black=mat(0x24232a,13,0x15161b);
-    box(p,fibre,90,65,0,179.7,129.7,2.8,.18);
-    for(const y of [0,2.79]) box(p,black,90,65,y,179.7,129.7,.15,.065);
-    for (const [x,z,angle] of [[90,20,0],[158,64,-pi/2]]) {
+    const back=rect(.25,.25,179.5,129.5,.25);
+    back.holes.push(accessHole());
+    slab(p,fibre,back,.13,2.67,.1);
+    for(const y of [0,2.79]) slab(p,black,back,y,.15,.065);
+    for (const [x,z,angle] of [[90,16,0],[158,64,-pi/2]]) {
       const hook=add(p,group(),x,z,3);
       hook.rotation.y=angle;
       for (const s of [-1,1]) {
@@ -659,12 +630,22 @@ window.makeCutieParts = function (T) {
     }
     const pivot=add(p,group(),112,39,3.1);
     pivot.rotation.y=-pi/4;
-    for(let i=0;i<5;i++){
-      const barrel=cyl(pivot,i%2 ? carbon : ink,(i-2)*6.4,0,-1.45,1.21,6.24);
-      barrel.rotation.z=pi/2;
-      barrel.position.y=1.49;
+    // The riveted plate stays on the back. Its curled lip receives the
+    // matching edge of the leg, which can slide along the hinge axis.
+    slab(pivot,carbon,rect(-16,0,32,10,1.65),0,.7,.12);
+    for (const x of [-11,0,11]) {
+      const z=x===0 ? 4 : 5.6;
+      cyl(pivot,ink,x,z,.7,2.32,.86,24,1.92);
+      ring(pivot,tin,x,z,1.58,1.65,1.92);
+      cyl(pivot,ink,x,z,1.56,1.27,.24);
     }
-    box(pivot,carbon,0,-1.4,0,32,4.9,.52,.14);
+    return bake(p);
+  }
+  function hingeLip() {
+    const p=group(), folded=mat(0x41434c,38,0xababab,{side:T.DoubleSide});
+    const lip=mesh(p,folded,new T.CylinderGeometry(1.72,1.72,31.8,28,1,true,pi,pi*1.16));
+    lip.rotation.z=pi/2;
+    box(p,tin,0,-1.64,0,31.5,.26,.33,.09);
     return bake(p);
   }
   function leg() {
@@ -673,20 +654,133 @@ window.makeCutieParts = function (T) {
     const profile=contour([[-16,1],[16,1],[17.2,2.7],[-25.8,131.4],[-27,132.6],
       [-61.6,96.2],[-61.3,94.5],[-18,2.6]]);
     slab(p,fibre,profile,.11,2.36,.12);
-    for(const y of [.03,2.44]) slab(p,carbon,profile,y,.15,.062);
-    for(const x of [-11,11]) cyl(p,carbon,x,5,2.57,.84,.26);
+    slab(p,ink,profile,2.44,.15,.062);
+    box(p,carbon,0,3.9,-.15,31.6,8,.48,.2);
+    const edge=cyl(p,tin,0,0,0,1.16,31.8);
+    edge.rotation.z=pi/2;
+    edge.position.y=0;
+    for(const x of [-10,10]) {
+      cyl(p,carbon,x,5,-.42,1.89,.41);
+      cyl(p,carbon,x,5,2.57,1.72,.38,24,1.44);
+    }
     return bake(p);
   }
   function foam() {
     const p=group();
-    const piece=rect(0,0,179.2,129.2,.97);
-    piece.holes.push(contour([[21,22],[100,22],[100,62],[44,62],[44,84],[28,84],[28,62],[21,62]],true));
-    piece.holes.push(rect(68,89,40,38,2,true));
-    piece.holes.push(rect(165,16,12,89,1,true));
+    const outline=[[.4,.4],[179.6,.4]];
+    for(const z of [28,52,76,100]) {
+      outline.push([179.6,z-3.5],[172,z-3.5],[172,z+3.5],[179.6,z+3.5]);
+    }
+    outline.push([179.6,129.6],[.4,129.6],[.4,115],[15,115],[15,85],[.4,85]);
+    const piece=contour(outline);
+    piece.holes.push(accessHole());
+    for(const x of [29,87]) bore(piece,x,81,3.3);
+    for(const x of [134.7,154.1]) piece.holes.push(rect(x-4.9,27.6,9.8,7,1,true));
     slab(p,mat(0x454850,5,0x141818),piece,0,2,.12);
     return bake(p);
   }
 
+
+  // Full-size reader on the right. The slot centre is the origin. The
+  // adapter and microSD share its X axis and travel along it separately.
+  function laptop() {
+    const p=group();
+    const aluminium=mat(0xbfc6ce,45,0x83878e), brushed=mat(0xd6dce2,32,0x767a82);
+    const charcoal=mat(0x20232b,12), rim=mat(0x737987,36);
+    const deck=rect(-308,-93,308,214,11);
+    slab(p,aluminium,deck,-5.9,4.55,1.15);
+    slab(p,brushed,deck,1.35,3.65,.84);
+    // The slot is an opening in the side wall between the two skins.
+    const wall=new T.Shape();
+    wall.moveTo(-297,93);
+    wall.lineTo(-11,93); wall.quadraticCurveTo(0,93,0,82);
+    wall.lineTo(0,12.7); wall.lineTo(-22,12.7);
+    wall.lineTo(-22,-12.7); wall.lineTo(0,-12.7);
+    wall.lineTo(0,-110); wall.quadraticCurveTo(0,-121,-11,-121);
+    wall.lineTo(-297,-121); wall.quadraticCurveTo(-308,-121,-308,-110);
+    wall.lineTo(-308,82); wall.quadraticCurveTo(-308,93,-297,93);
+    wall.closePath();
+    slab(p,aluminium,wall,-1.35,2.7);
+    box(p,shadow,-21,0,-1.35,2,25.4,2.7);
+    for (const y of [-1.34,1.21]) box(p,shadow,-9,0,y,17.8,25.4,.13);
+    for (const z of [-12.62,12.62]) box(p,shadow,-10,z,-1.32,20,.25,2.64);
+    for(let i=0;i<9;i++) box(p,brass,-14,9-i*2.15,-1.22,5,1.2,.17,.06);
+    // USB-C sockets, moulded lips and a tiny status light near the reader.
+    for (const z of [-49,-66]) {
+      box(p,rim,-.03,z,-2.1,.44,10.1,4.2,.19);
+      box(p,shadow,.19,z,-1.7,.16,9.53,3.4,.07);
+      box(p,tin,.29,z,-.45,.12,6.3,.9,.035);
+    }
+    cyl(p,carbon,-6,19,5.01,.79,.07);
+    cyl(p,mat(0x6cd5a4,4,0x000000,{emissive:0x204931}),-6,19,5.08,.51,.08);
+    print(p,-6,0,5.05,10,21,18,c=>{
+      c.translate(5,10.5);c.rotate(-pi/2);
+      type(c,'SD',0,1.24,3.75,'#414958','center');
+    });
+    // Keyboard, inset trackpad and speaker grilles.
+    slab(p,rim,rect(-282,-73,256,106,5),5,.33);
+    slab(p,charcoal,rect(-280.9,-71.9,253.8,103.8,4),5.3,.12);
+    const rows=['esc 1 2 3 4 5 6 7 8 9 0 − + del','tab Q W E R T Y U I O P [ ]',
+      'caps A S D F G H J K L : return','shift Z X C V B N M , . ? shift',
+      'fn ctrl alt cmd _ cmd alt ◀ ▲ ▼ ▶'];
+    const keys=[];
+    rows.forEach((row,j)=>{
+      const labels=row.split(' ');
+      const spans=labels.map(k=>k==='_' ? 5.3 : k==='shift' || k==='return' ? 2 : k.length>1 ? 1.32 : 1);
+      const unit=248/spans.reduce((a,b)=>a+b,0);
+      let x=-278;
+      labels.forEach((k,i)=>{
+        const w=unit*spans[i], z=-60+20*j;
+        box(p,ink,x+w/2,z,5.44,w-1.75,17.8,1.8,.84);
+        keys.push([k,x+w/2,z]);x+=w;
+      });
+    });
+    print(p,-154,-20,7.26,252,102,4,c=>{
+      for(const [label,x,z] of keys) if(label!=='_') type(c,label,x+280,z+72.4,
+        label.length>1 ? 3.6 : 4.65,'#f4f6fa','center');
+    });
+    slab(p,rim,rect(-215,40,122,72,4),5,.16);
+    slab(p,aluminium,rect(-214.4,40.6,120.8,70.8,3.7),5.16,.18);
+    for(const x of [-290,-18]){
+      print(p,x,-20,5.04,10,104,6,c=>{
+        c.fillStyle='#6a7180';
+        for(let i=1;i<7;i++) for(let j=1;j<73;j++){
+          c.beginPath();c.arc(1.42*i,j*1.42,.38,0,tau);c.fill();
+        }
+      });
+    }
+    const hinge=cyl(p,charcoal,-154,-87,3,4.8,268,48);
+    hinge.rotation.z=pi/2; hinge.position.y=6;
+    const lid=add(p,group(),-154,-87,6);
+    lid.rotation.x=-.24;
+    box(lid,aluminium,0,0,0,308,6.5,199,3.2);
+    box(lid,ink,0,3,2,305,1.5,195,.72);
+    const display=drawing(288,176,5,c=>{
+      // A desktop wallpaper, with no app, operating system or settings to copy.
+      const sky=c.createLinearGradient(0,0,0,152);
+      sky.addColorStop(0,'#6169ac'); sky.addColorStop(.55,'#f4afaf'); sky.addColorStop(1,'#ffe4b1');
+      c.fillStyle=sky; c.fillRect(0,0,288,176);
+      c.fillStyle='#fff1cf'; c.beginPath(); c.arc(188,89,26,0,tau); c.fill();
+      for (const [colour,start,curve] of [
+        ['#d88490',86,[94,45,161,169,288,79]],
+        ['#96639b',126,[99,160,190,51,288,98]],
+        ['#594c89',101,[111,77,175,182,288,116]],
+        ['#303965',149,[80,116,202,182,288,122]]
+      ]) {
+        c.fillStyle=colour; c.beginPath(); c.moveTo(0,start);
+        c.bezierCurveTo(...curve); c.lineTo(288,176); c.lineTo(0,176); c.fill();
+      }
+      c.fillStyle='#ffffff45'; c.fillRect(0,0,288,8);
+      c.beginPath(); c.roundRect(103,154,82,18,5); c.fill();
+      ['#67c0ec','#f4ab57','#66b99c','#fcf3de',accent,'#9495ec'].forEach((colour,i)=>{
+        c.fillStyle=colour; c.beginPath(); c.roundRect(106+13*i,157.5,11,11,3); c.fill();
+      });
+    });
+    mesh(lid,new T.MeshBasicMaterial({map:display}),new T.PlaneGeometry(288,176),0,3.82,99);
+    const lens=cyl(lid,mat(0x354154,55),0,3.87,191,1.42,.35);
+    lens.rotation.x=pi/2;
+    return bake(p);
+  }
 
   function card(big) {
     const p=group();
@@ -694,7 +788,18 @@ window.makeCutieParts = function (T) {
       [[-12,-16],[7.5,-16],[12,-11.5],[12,16],[-12,16],[-12,-3],[-11.1,-3],[-11.1,-8],[-12,-8]] :
       [[-5.5,-7.5],[4,-7.5],[4,-3.5],[5.5,-1.8],[5.5,.1],[4.86,.1],[4.86,1.5],[5.5,1.5],[5.5,7.5],[-5.5,7.5]];
     const h=big ? 2.1 : .92;
-    slab(p,ink,contour(outline),-h/2,h,.09);
+    if (big) {
+      // Two thin skins and a U-shaped centre leave a real channel for the
+      // microSD. Its labelled end stays visible in the thumb recess.
+      const slot=(...points)=>contour([...outline.slice(0,4),...points,...outline.slice(4)]);
+      const skin=slot([4.9,16],[4.1,14.1],[3.1,13.6],[-3.1,13.6],[-4.1,14.1],[-4.9,16]);
+      slab(p,ink,skin,-1.05,.45,.065);
+      slab(p,ink,slot([5.85,16],[5.85,.7],[-5.85,.7],[-5.85,16]),-.6,1.2);
+      slab(p,ink,skin,.6,.45,.065);
+    } else {
+      // Satin edges keep the outline visible against the black display PCB.
+      slab(p,mat(0x363946,28,0x525967),contour(outline),-h/2,h,.11);
+    }
     for(let i=0;i<(big ? 9 : 8);i++) {
       const x=big ? i*2.21-9.1 : i*1.08-4.46;
       box(p,gold,x,big ? -11.6 : -4.86,-h/2-.05,big ? 1.84 : .83,(big ? 6 : 3.64)+(i%3)*.32,.065,.02);
@@ -702,7 +807,7 @@ window.makeCutieParts = function (T) {
     }
     if (big) {
       box(p,ivory,-11.68,-6.39,-.84,1.04,2.72,1.77,.14);
-      box(p,shadow,0,16,-.45,12.1,.19,1.19);
+      box(p,shadow,0,.8,-.56,11.5,.2,1.12);
     }
     print(p,0,0,h/2+.03,10*(big ? 2 : 1),14*(big ? 2 : 1),32,c=>{
       if (big) c.scale(2,2);
@@ -713,19 +818,25 @@ window.makeCutieParts = function (T) {
     });
     return bake(p);
   }
-  function power() {
+  function power(routed=false) {
     const p=group();
     const white=mat(0xf6f5ef,31);
-    box(p,steel,0,-2.74,-.91,6.23,5.8,1.82,.29);
-    box(p,shadow,0,-5.63,-.61,5.58,.12,1.17);
-    for(const x of [-1.82,1.82]) box(p,tin,x,-3.68,.81,.68,1.21,.41,.13);
+    // The fitted Pi faces down. Roll the tip with it so the two retaining
+    // tabs face the Inky, leaving the wire free to bend out of the frame.
+    const tip=add(p,group());
+    tip.rotation.z=pi;
+    box(tip,steel,0,-2.74,-.91,6.23,5.8,1.82,.29);
+    box(tip,shadow,0,-5.63,-.61,5.58,.12,1.17);
+    for(const x of [-1.82,1.82]) box(tip,tin,x,-3.68,.81,.68,1.21,.41,.13);
     box(p,white,0,7.79,-2.79,10.3,15.8,5.58,1.38);
     box(p,ivory,0,.61,-2.83,10.52,1.18,5.66,.48);
     for(let i=0;i<7;i++) {
       const collar=cyl(p,white,0,15.5+i*1.2,-.64,2.57-i*.126,1.07,32);
       collar.rotation.x=pi/2; collar.position.y=0;
     }
-    tube(p,white,[[0,15,0],[0,24,0],[0,34,1],[6,46,3],[21,54,5],[43,54,5]],1.57);
+    tube(p,white,routed ?
+      [[0,15,0],[0,24,0],[0,31,2],[0,40,12],[0,51,20],[0,71,24],[0,94,26]] :
+      [[0,15,0],[0,32,0],[0,91,0],[0,210,0]],1.57);
     return bake(p);
   }
   function supply() {
@@ -738,8 +849,8 @@ window.makeCutieParts = function (T) {
       box(p,ivory,x,10,31.6,6.3,4,10,.37);
       box(p,solder,x,10,41.6,6.28,3.98,8.96,.51);
     }
-    tube(p,ivory,[[-20,0,12],[-26,0,12],[-33,0,12]],2.54);
-    tube(p,ivory,[[-32,0,12],[-49,3,9],[-58,22,2],[-44,37,1],[-13,40,1],[24,40,1],[40,52,1]],1.58);
+    // Cable leaves the side face under the two lower pins, not the face opposite them.
+    tube(p,ivory,[[0,23.2,6.5],[1,31,3],[8,40,-1],[20,38,2],[16,26,5],[4,20,3],[-8,24,1]],1.58);
     return bake(p);
   }
   const art=pictures();
@@ -751,27 +862,112 @@ window.makeCutieParts = function (T) {
     slab(p,ink,rect(-8,-65.6,16,4.39,2.1),7.9,.11);
     box(p,steel,-34.9,-32,2.2,1.3,17.5,3,.51);
     print(p,0,0,8,61,115,9,c=>{
-      type(c,'InkyPi',3,10,6,'#174068');
+      type(c,'InkyPi',3,10,6,'#1c1c1c');
       type(c,'Photo',3,24,4,'#252937');
-      c.drawImage(art.lake.image,1,29,59,35.4);
-      c.fillStyle='#0058a3'; c.fillRect(1,75,59,10);
-      type(c,'Display',30.5,81.6,4,'white','center');
+      c.drawImage(art.baby.image,1,29,59,35.4);
+      c.fillStyle=accent; c.beginPath(); c.roundRect(1,73,59,12,3); c.fill();
+      type(c,'Update Now',30.5,80.6,4.55,'white','center');
       c.fillStyle='#17191d'; c.fillRect(20,113,21,.82);
     });
     return bake(p);
   }
+  // The recycling marks travel with the first film as it curls away.
+  function film(w,d,printed=false,tabbed=false) {
+    const p=group(), n=120, geo=new T.PlaneGeometry(w,d,n,1);
+    const map=drawing(w,d,4,c=>{
+      const shine=c.createLinearGradient(0,0,w,d*.6);
+      for(const [stop,colour] of [[0,'#69bbdc66'],[.26,'#97daf677'],[.29,'#ffffffcd'],
+        [.33,'#b2e6ff66'],[.66,'#76bde783'],[.72,'#ffffffcc'],[.76,'#acdeff77'],[1,'#5ab4dc99']])
+        shine.addColorStop(stop,colour);
+      c.fillStyle=shine;
+      c.fillRect(0,0,w,d);
+      c.strokeStyle=tabbed ? '#698997' : '#327fa9';
+      c.lineWidth=tabbed ? .7 : 1.4;
+      c.strokeRect(0,0,w,d);
+      if (printed) for (const z of [23,64.5,106]) {
+        c.save(); c.translate(w-39,z);
+        const black='#192028';
+        c.fillStyle=c.strokeStyle=black;
+        c.lineWidth=.95; c.lineJoin='round';
+        for (let i=0;i<3;i++) {
+          c.beginPath(); c.moveTo(-4.3,.7); c.lineTo(-.6,-5.7);
+          c.quadraticCurveTo(0,-6.7,.6,-5.7); c.lineTo(2.4,-2.6); c.stroke();
+          c.beginPath(); c.moveTo(3.3,-1); c.lineTo(.9,-2.2); c.lineTo(3.4,-3.7); c.fill();
+          c.rotate(tau/3);
+        }
+        type(c,'04',0,1.3,3.45,black,'center');
+        type(c,'PE-LD',0,7.65,2.65,black,'center');
+        c.restore();
+      }
+    });
+    const surface=mesh(p,mat(0xffffff,65,0xcccccc,{
+      map,side:T.DoubleSide,transparent:true,depthWrite:false,opacity:tabbed ? .38 : 1
+    }),geo);
+    surface.renderOrder=2;
+    // Keep the tab attached to the free edge of the flexible sheet.
+    const tab=tabbed ? box(p,mat(0xc51626,28),0,d/2-7,0,4.4,9.5,.28,.12) : null;
+    const radius=11, maxAngle=tabbed ? 2.45 : 2.13;
+    let previous;
+    p.peel=fraction=>{
+      if (fraction===previous) return;
+      previous=fraction;
+      const travel=fraction*(w+radius*maxAngle);
+      const pos=geo.attributes.position;
+      for(let i=0;i<=n;i++) {
+        const u=w*(1-i/n), pulled=Math.max(0,travel-u);
+        const a=Math.min(maxAngle,pulled/radius), end=pulled-radius*a;
+        const x=w/2-Math.max(travel,u)+radius*Math.sin(a)+end*Math.cos(a);
+        const y=radius*(1-Math.cos(a))+end*Math.sin(a);
+        pos.setXYZ(i,x,y,-d/2);
+        pos.setXYZ(i+n+1,x,y,d/2);
+        if (tab && i===n) {
+          tab.position.set(x+Math.cos(a),y+Math.sin(a)+.17,d/2-7);
+          tab.rotation.z=a;
+        }
+      }
+      pos.needsUpdate=true;
+      geo.computeVertexNormals();
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+    };
+    p.peel(0);
+    return p;
+  }
+
   const display=group();
-  const picture=mesh(display,new T.MeshBasicMaterial({map:art.lake}),new T.PlaneGeometry(160,96),87.1,58.5,-3.69);
+  const picture=mesh(display,new T.MeshBasicMaterial({map:art.baby}),new T.PlaneGeometry(160,96),87.1,58.5,-3.69);
   picture.rotation.set(-pi/2,pi,0);
-  const booster=group(), posts=group(), sheet=group(), tab=group();
+  const connector=group(), booster=group(), inserts=group(), supported=group(), sheet=group();
+  socket(connector,55.1,26.4,6.4);
   socket(booster,0,0,8.55,true);
-  for(const x of [-29,29]) post(posts,x,0,0,12.08,true);
+  // Alternative insert heights illustrate the contact check, not a shim to add.
+  for(const x of [-29,29]) {
+    insert(inserts,x,0,0,5.4);
+    insert(supported,x,0,0,6.9);
+  }
   box(sheet,mat(0xbcdef2,64,0xffffff,{transparent:true,opacity:.085,depthWrite:false}),0,0,0,179,129,1.1,.32);
-  box(tab,mat(0xd41f35),.55,110,-3.83,3.4,11.67,.27,.12);
+  // A soft window reflection makes the rigid sheet visible against the white
+  // background while it is in the air. It fades as the front seats in the frame.
+  const glint=group();
+  const reflection=drawing(179,129,3,c=>{
+    const g=c.createLinearGradient(0,0,165,52);
+    for (const [stop,colour] of [[0,'#7eafc73d'],[.28,'#91c4dc38'],[.32,'#ffffff99'],
+      [.38,'#ffffff99'],[.4,'#93bed838'],[.66,'#a6c9e014'],[1,'#6a9dbc45']])
+      g.addColorStop(stop,colour);
+    c.fillStyle=g;
+    c.fillRect(0,0,179,129);
+  });
+  mesh(glint,new T.MeshBasicMaterial({map:reflection,transparent:true,side:T.DoubleSide,depthWrite:false}),
+    new T.PlaneGeometry(179,129),0,0,.55).rotation.x=-pi/2;
+  // Polished edges keep the clear plastic legible once both films are off.
+  const rim=rect(-89.47,-64.47,178.94,128.94,.32);
+  rim.holes.push(rect(-88.75,-63.75,177.5,127.5,.3,true));
+  slab(sheet,mat(0x89b2c5,57,0xffffff,{transparent:true,opacity:.76}),rim,.13,.84,.04);
   return {
-    pi:piBoard(), header:hammer(), inky:inkyBoard(), booster:bake(booster),
-    posts:bake(posts), screw:screw(), tab:bake(tab), display, art, picture,
-    frame:frame(), sheet:bake(sheet), foam:foam(), back:backBoard(), leg:leg(),
-    card:card(false), adapter:card(true), plug:power(), supply:supply(), phone:phone()
+    pi:piBoard(), header:hammer(), inky:inkyBoard(), connector:bake(connector), booster:bake(booster),
+    inserts:bake(inserts), supported:bake(supported), screw:screw(), display, art, picture,
+    mount:mount(), films:[film(179,129,true),film(179,129),film(171.8,114,false,true)], lead:power(true),
+    frame:frame(), sheet:bake(sheet), glint, foam:foam(), back:backBoard(), leg:leg(), lip:hingeLip(),
+    card:card(false), adapter:card(true), laptop:laptop(), plug:power(), supply:supply(), phone:phone()
   };
 };

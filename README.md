@@ -45,34 +45,40 @@ The parts above include two male hammer headers but no installation jig. Pimoron
 - A laptop (Mac, Windows or Linux)
 - Home Wi-Fi. The Pi Zero 2 W is 2.4 GHz only
 - A small hammer, fitting jig and firm surface if fitting the pins yourself
-- A clean towel, ruler, pencil and stiff card for a trial fitting
-- If you need to cut anything, a cutting mat and a tool suitable for the material
+- A clean towel
+- Only for an unmodified frame, a ruler, pencil, stiff card, cutting mat and a tool suitable for the material
 
 ## Fitting the hardware
 
-The [connection guide](docs/index.html#join) compares the loose Pi with an illustration of its position over the socket. Fit the male header to the Zero 2 W first. For the lowest profile, plug it straight into the Inky. The loose female booster and two standoffs with screws are an optional raised fitting. Only the two holes beside the header match the inserts on this Pi. The [screw check](docs/index.html#secure) shows the gap to look for. Leave the screws out of the direct fit unless both holes are fully supported and the maker has confirmed the hardware for that exact assembly.
+The [connection guide](docs/index.html#join) shows how the Pi Zero 2 W plugs directly into the Inky. Set the spare female connector and standoffs aside. Scroll through [step 04b](docs/index.html#secure) to see the two screws beside the pin row turn in sequence. The animation assumes both holes are supported. Only fit screws if the Pi rests flush on both brass inserts and Pimoroni has confirmed the correct screws for your assembly. Otherwise leave them out.
 
-Test a photo, shut down the Pi and disconnect the mains plug before the [trial fitting](docs/index.html#fit). Keep the stand attached. Check the available depth with the cable in place. A cable exit may be all that’s needed. The [rear view](docs/index.html#pieces) compares two orientations on a nominal 180 × 130 mm back. Use the measurements of the actual assembly to make a test piece from card. Keep the original back intact if the hardware clashes with the stand.
+For this Zero 2 W build, use the straight micro USB supply in the **middle socket marked USB**. Leave the corner PWR socket empty and use Wi-Fi for setup. [Use only one source of power](https://forums.raspberrypi.com/viewtopic.php?t=365038). Test a photo, [shut down the Pi](docs/index.html#shutdown) and disconnect the power before handling the frame.
 
-Leave protective films until [final assembly](docs/index.html#films). The RÖDALM clear front has a sheet on each side. On the Inky, only remove a loose shipping sheet if the tab lifts it easily. The panel is thin glass. Keep pressure and adhesive off it.
+Keep the white RÖDALM mount between the clear plastic and the display. Its 140 × 90 mm window crops about 10 mm from either side and 3 mm from the top and bottom of a centred picture. The [gift kit](docs/index.html#pieces) has already been test-fitted. The foam and back are pre-cut and the leg is packed separately. If you’re [preparing your own frame](docs/index.html#cutout), test the T-shaped opening on card with your own plug before cutting. The leg on the modified back slides along the diagonal hinge in either direction. Leave a captive leg attached.
+
+After shutdown, check the [Inky’s red tab](docs/index.html#screen-film). Only peel a separate, loose protective film. If you are unsure or feel resistance, stop. Keep pressure off the thin glass. Set the [stand leg](docs/index.html#stand-check) aside. Remove the protective film from each face of the [IKEA clear plastic front](docs/index.html#films) and lower it into the face-down frame. [Fit the remaining layers](docs/index.html#frame), connect the unpowered lead, slide the stand back on and check stability before plugging in at the wall.
 
 ## 3D illustrations
 
-[Parts](docs/js/parts.js) builds the geometry in millimetres. [Viewer](docs/js/viewer.js) assembles each view and [manual](docs/js/manual.js) connects it to the instructions. The 40 pin holes, hammer header and socket share a 2.54 mm grid. The model uses drawn lettering, board markings, wood grain and sample screen artwork. The reference photos stay outside the published site.
+[Parts](docs/js/parts.js) builds the geometry in millimetres. [Viewer](docs/js/viewer.js) assembles each view and [manual](docs/js/manual.js) connects it to the instructions. The 40 pin holes, hammer header and socket share a 2.54 mm grid. [Room](docs/js/room.js) places the assembled frame on the coffee table at the start and in [step 17b](docs/index.html#finished). Drag the scene or focus it and use the arrow keys to look around. Choose **Start building** to see the kit. The screen shows the shipping containers during setup and a baby portrait as the finished example.
 
-The model illustrates orientation. Heights, screw lengths, layer thicknesses, the stand, the foam openings and cable bends are estimates. Check the real assembly before cutting or fastening. Step 16 brings the Pi and plug forward so their positions can be compared with the stand.
+The hardware reference photos stay outside the site. The guide includes compressed copies of the baby illustration and the cover of *The Official Raspberry Pi Handbook 2026* in `docs/js/artwork.js` and in the rendered views. Check permission to share both before publishing.
+
+The model illustrates orientation. Heights, screw lengths, layer thicknesses, the stand, the foam openings and cable bends are estimates. Check the real assembly before cutting or fastening. Scroll to fit the pins in step 03 and the screws in 04b. Steps 06–08 follow the microSD card through a full-size SD adapter, an example laptop and the Pi before the power lead connects. The laptop shows a generic desktop. In step 13, the Inky shows the sample picture and the phone previews the baby photo. Scroll to **Update Now** in step 14 to see the photo refresh. Step 15 covers shutdown. Step 16 shows the optional screen peel and the stand sliding off its hinge. In step 17 the IKEA front turns over, loses both films and drops into the frame. Scroll back up to reverse the sequence. The only animation control is the final assembly slider. Scroll again to return to the matching instruction. The screw animation illustrates the order of fitting. The number of turns and the insert heights are illustrative.
 
 The site serves a local [Three.js bundle](docs/js/vendor/three.min.js) with its [MIT licence](docs/js/vendor/three.LICENSE.txt). WebGL 2 is optional. The guide also includes static views generated from the same geometry. No build step is needed to read or publish the guide.
 
 ### Rebuilding the illustrations
 
-To update the stills after editing the model, run [render-parts.cjs](scripts/render-parts.cjs) from the repository root with Playwright and its Chromium browser installed. Set `CHROMIUM` if using a specific local Chromium executable. The script blocks external requests and writes to `docs/images/models/`.
+To change the artwork, run `node scripts/pack-artwork.cjs path/to/baby.png path/to/handbook.avif` with FFmpeg installed. Use a landscape portrait with a 5∶3 aspect ratio and a front-on view of the book cover. The script embeds both textures so they also work when you open the guide from disk.
+
+To update the stills after changing the artwork or the model, run [render-parts.cjs](scripts/render-parts.cjs) from the repository root with Playwright and its Chromium browser installed. Set `CHROMIUM` if using a specific local Chromium executable. The script blocks external requests and writes to `docs/images/models/`.
 
 ```sh
 node scripts/render-parts.cjs
 ```
 
-Run `node scripts/check-motion.cjs` with the same Playwright setup to check that the desktop and phone views follow the same path in both scroll directions, settle after jumps and respect reduced motion.
+Run `node scripts/check-motion.cjs` with the same Playwright setup to check that the desktop and phone views follow the same path in both scroll directions, settle after jumps and respect reduced motion. It also checks the full-screen room, the transition into the kit, the return to the table and the photo update, automatic stand and film movements and final assembly slider.
 
 Only rebuild the vendor bundle when the Three.js version or imports change. With three@0.180.0 and esbuild@0.25.12 installed locally, run the following from the repository root.
 
@@ -83,10 +89,16 @@ cp node_modules/three/LICENSE docs/js/vendor/three.LICENSE.txt
 
 ## Where the steps were checked
 
+31 December 2026 fitting update
+
+- [IKEA’s UK listing](https://www.ikea.com/gb/en/p/roedalm-frame-birch-effect-30548866/) confirms the mount opening and the protective sheets on both faces of the plastic.
+- [Zero 2 W power discussion](https://forums.raspberrypi.com/viewtopic.php?t=365038) covers the middle USB socket and the reason to leave PWR empty.
+- The two-way hinge slide and T-shaped openings are specific to this modified back. They were modelled from the build photos.
+
 30 December 2026 hardware update
 
-- [Pimoroni’s mounting instructions](https://learn.pimoroni.com/article/getting-started-with-inky-impression) cover the direct and raised Zero fittings. [Inky Impression specifications](https://shop.pimoroni.com/products/inky-impression) give the board and display sizes.
-- [IKEA RÖDALM 305.488.66](https://www.ikea.com/gb/en/p/roedalm-frame-birch-effect-30548866/) gives the frame dimensions and spacer options. [IKEA’s RÖDALM assembly diagrams](https://www.ikea.com/au/en/assembly_instructions/roedalm-frame-white__AA-2212942-3-100.pdf) show both front films. The red tab on the Inky is identified provisionally from the close-up.
+- [Pimoroni’s mounting instructions](https://learn.pimoroni.com/article/getting-started-with-inky-impression) show how to plug the Zero directly into the screen. [Inky Impression specifications](https://shop.pimoroni.com/products/inky-impression) give the board and display sizes.
+- [IKEA RÖDALM 305.488.66](https://www.ikea.com/gb/en/p/roedalm-frame-birch-effect-30548866/) gives the frame dimensions and confirms removable film on both sides of the plastic front. The red tab is visible in the reference close-up. A [7.3-inch Inky build](https://psyphi.net/blog/2025/06/a-photo-calendar-frame-with-the-inky-impression-7-3/) identifies a front protector. Pimoroni’s mounting instructions only describe the rear screw-hole covers. The example peel assumes a separate protective sheet on the front.
 - [InkyPi display handling](https://github.com/fatihak/InkyPi/blob/main/src/display/display_manager.py) rotates the picture 180° when Invert Image is enabled.
 
 17 December 2026:
