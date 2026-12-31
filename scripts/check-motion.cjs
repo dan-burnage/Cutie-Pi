@@ -11,6 +11,12 @@ async function check(browser, width, height) {
   await page.route('**/*', route => route.request().url().startsWith('file://')
     ? route.continue() : route.abort());
   await page.addInitScript(() => {
+    // Keep the real parts so we can check the transparent front even edge-on.
+    let makeParts;
+    Object.defineProperty(window,'makeCutieParts',{
+      set(build) { makeParts = (...args) => window.kit = build(...args); },
+      get() { return makeParts; }
+    });
     let time = 0, pending = [];
     window.requestAnimationFrame = callback => pending.push(callback);
     window.advance = ms => {
@@ -52,6 +58,25 @@ async function check(browser, width, height) {
   },[y,settle]);
 
   assert.deepEqual(landing,{x:0,y:0,width,height},'room should fill the viewport');
+  const chapters = await page.evaluate(() => {
+    const menu = [...document.querySelectorAll('.rail a')];
+    return [...document.querySelectorAll('main .step')].map((step,i) => [
+      step.dataset.sheet, step.querySelector('.letter')?.textContent ?? (i===0 ? '01' : null),
+      menu[i].querySelector('span').textContent, menu[i].hash === '#'+step.id
+    ]);
+  });
+  chapters.forEach((chapter,i) => {
+    const n = String(i+1).padStart(2,'0');
+    assert.deepEqual(chapter,[n,n,n,true],'step number or menu link mismatch at '+n);
+  });
+  const frontInFrame = () => page.evaluate(() => {
+    const {frame,sheet} = window.kit;
+    if (!frame.visible || !sheet.visible) return null;
+    return frame.matrixWorld.clone().invert().multiply(sheet.matrixWorld)
+      .toArray().map(n => +n.toFixed(6));
+  });
+  const seatedFront = await frontInFrame();
+  assert(seatedFront,'clear front missing from the opening scene');
   const currentSheet = () => page.locator('.rail a[aria-current="step"] span').textContent();
   const button = page.locator('.start-link');
   assert.equal(await button.getAttribute('href'),'#start');
@@ -81,6 +106,7 @@ async function check(browser, width, height) {
   });
   assert(travel[5]>0 && travel[5]<travel[13] && travel[13]<travel.at(-1),'missing entrance animation');
   assert.equal(await currentSheet(),'02');
+  assert.deepEqual(await frontInFrame(),seatedFront,'clear front moved out of its seat in step 02');
   const clip=await page.locator('#scene').boundingBox();
   assert(clip.width*clip.height < width*height*.75,'guide must leave room for instructions');
   const capture = () => page.screenshot({clip});
@@ -91,13 +117,15 @@ async function check(browser, width, height) {
     const before = await capture();
     assert.equal(await move(mark-offset),0,'motion must settle');
     const middle = await capture();
+    if (mark===marks[0]) assert.deepEqual(await frontInFrame(),seatedFront,'clear front swung through the frame during teardown');
     await move(mark+10);
     const after = await capture();
     assert(!before.equals(middle) && !middle.equals(after),'missing intermediate pose');
     await move(mark-offset);
     assert(middle.equals(await capture()),'backward scroll followed a different path');
+    if (mark===marks[0]) assert.deepEqual(await frontInFrame(),seatedFront,'clear front moved on reverse scroll');
   }
-  // Read the normal scroll path through 06–08. The empty reader and
+  // Read the normal scroll path through 07–09. The empty reader and
   // separated cards must match before loading and after removal.
   const card = await page.evaluate(()=>{
     const top=parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
@@ -186,7 +214,7 @@ async function check(browser, width, height) {
   const operations = page.locator('#secure .beat');
   for (const [index,y] of screwStops.entries()) {
     await move(y);
-    assert.equal(await currentSheet(),'04b');
+    assert.equal(await currentSheet(),'05');
     assert(await operations.nth(index).evaluate(el=>el.classList.contains('now')),
       'scroll did not reach screw operation '+index);
     const frame = await capture();
@@ -225,16 +253,16 @@ async function check(browser, width, height) {
   const script=await modelAt(run-260);
   const entering=await modelAt(run-65);
   const alongside=await modelAt(run+20);
-  assert(!script.equals(entering) && !entering.equals(alongside),'missing laptop entrance in step 11');
+  assert(!script.equals(entering) && !entering.equals(alongside),'missing laptop entrance in step 12');
   assert.equal(await partAt(.87),'Laptop photos');
-  assert(alongside.equals(await modelAt(copies+40)),'laptop shifted between steps 11 and 12');
+  assert(alongside.equals(await modelAt(copies+40)),'laptop shifted between steps 12 and 13');
   assert.equal(await partAt(.26),'E Ink panel');
   assert.equal(await partAt(.87),'Laptop photos');
   await move(marks[5]+20);
   assert.equal(await partAt(.74),'Send a photo');
   assert(entering.equals(await modelAt(run-65)),'laptop did not slide back out');
 
-  // The display refreshes within 14 while both devices stay in the same pose.
+  // The display refreshes within 15 while both devices stay in the same pose.
   const update = await page.evaluate(() => {
     const top = parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
     const line = top + Math.min(300,(innerHeight-top)*.43);
@@ -251,6 +279,8 @@ async function check(browser, width, height) {
   const sent = await at(update+165);
   assert(!sample.equals(sent) && !sample.equals(refresh) && !refresh.equals(sent),'missing photo refresh');
   assert(sample.equals(await at(update-12)),'photo was not restored on reverse scroll');
+  const assemblyParts = () => page.evaluate(() =>
+    ['frame','sheet','mount','inky','pi','screw','card','foam','back','lead','leg'].filter(name=>window.kit[name].visible));
   for (const [id,next] of [['pieces','stand-check'],['stand-check','films'],['films','frame']]) {
     const [start,len] = await page.evaluate(([id,next]) => {
       const top = parseFloat(getComputedStyle(document.querySelector('main')).paddingTop);
@@ -270,6 +300,15 @@ async function check(browser, width, height) {
       await move(start+len+20);
       assert.equal(await partAt(.50),'Back board and stand');
       assert(apart.equals(await modelAt(start+.81*len)),'screen and stand did not separate in reverse');
+    }
+    if (id==='films') {
+      // The flash was visible only during the fade, not at either endpoint.
+      const entering = Math.round(start+.85*len);
+      await move(entering);
+      assert.deepEqual(await assemblyParts(),['frame','sheet'],'parts appeared with the empty frame');
+      await move(start+len+10);
+      await move(entering);
+      assert.deepEqual(await assemblyParts(),['frame','sheet'],'parts flashed on reverse scroll');
     }
   }
   // Jump between guide chapters of the same canvas size. Full-screen
@@ -295,12 +334,16 @@ async function check(browser, width, height) {
     },value);
     await seek(0);
     const first = await capture();
-    assert.equal(await currentSheet(),'17');
+    assert.equal(await currentSheet(),'18');
     await seek(7);
     const lowering = await capture();
+    assert.deepEqual(await assemblyParts(),['frame','sheet']);
     await seek(14);
+    assert.deepEqual(await assemblyParts(),['frame','sheet','mount']);
     assert(!first.equals(lowering) && !lowering.equals(await capture()),'front did not lower into the frame');
     assert.equal(await page.locator('#assembly-cue').textContent(),await page.locator('#layers h3').textContent());
+    await seek(28);
+    assert.deepEqual(await assemblyParts(),['frame','sheet','mount','inky','pi','screw','card']);
     await seek(52);
     const middle = await capture();
     await seek(100);
@@ -323,7 +366,7 @@ async function check(browser, width, height) {
   await move(end-180);
   const approach=await capture();
   await move(end+20);
-  assert.equal(await currentSheet(),'17b');
+  assert.equal(await currentSheet(),'19');
   assert(await page.locator('.look-around').isVisible(),'finished frame should return to the room');
   assert.deepEqual(await roomPose(),opening,'return to the table changed the opening perspective');
   assert(!approach.equals(await capture()));
@@ -349,7 +392,7 @@ async function check(browser, width, height) {
     window.advance(16);
     return document.querySelector('.rail a[aria-current="step"] span').textContent;
   });
-  assert.equal(direct,'17b','direct link to the finished frame moved during loading');
+  assert.equal(direct,'19','direct link to the finished frame moved during loading');
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(width+' × '+height+' passed room, pin fitting, SD transfer, power, photo refresh, film removal, assembly, scroll, slider, jump and reduced motion checks.');

@@ -97,7 +97,10 @@ window.makeCutieView = function (canvas, labels) {
     const setup=pose==='setup', cardOnly=pose==='card' || setup, phone=pose==='phone';
     const laptop=pose==='copies' ? 1 : pose==='photo' ? ramp(t,0,1) : 0;
     const reference = ['hammer','booster','bare','rear','panel','supply'].includes(pose);
-    const showPi = !planning && !cutting && !glazing && !cardOnly && (!reference || pose==='bare' || pose==='hammer');
+    // Hide the whole assembly during frame prep. Otherwise its children fade
+    // in as their parent fades out between the final peel and the empty frame.
+    boards.visible = !planning && !cutting && !glazing;
+    const showPi = boards.visible && !cardOnly && (!reference || pose==='bare' || pose==='hammer');
     const finished = ['intro','finished','stuck'].includes(pose);
     let height=10.2, backY=24, foamY=21.9, mountY=5.25, sheetY=4.1, piGap=0;
     let yaw=-24, pitch=46, front=false, region=null;
@@ -222,7 +225,7 @@ window.makeCutieView = function (canvas, labels) {
     // in the mount and keep the matched foam and back on the frame axis.
     boards.position.set(0,stack ? height : 0,stack ? 2.6 : 0);
     boards.rotation.z=separating ? PI : 0;
-    m.inky.visible=!standalone && !cardOnly && !planning && !cutting && !glazing &&
+    m.inky.visible=boards.visible && !standalone && !cardOnly &&
       (!reference || ['rear','panel'].includes(pose));
     // The gap close-up is a separate warning illustration. The scrolling
     // example always shows both fixed brass inserts supporting the Pi.
@@ -272,9 +275,9 @@ window.makeCutieView = function (canvas, labels) {
     m.sheet.visible=stack || glazing;
     m.glint.visible=glazing || closing;
     if (closing) alpha.set(m.glint,1-ramp(t,.06,.14));
-    // The front has already been turned over for the second peel. Keep
-    // that orientation and account for its 1.1 mm thickness as it lands.
-    const flip=glazing ? ramp(t,.41,.59) : Number(closing || finished);
+    // Only turn the loose front between peels. Every stack pose uses the
+    // same face and thickness offset so the sheet stays seated during teardown.
+    const flip=glazing ? ramp(t,.41,.59) : Number(stack);
     m.sheet.position.set(0,sheetY+1.1*flip,0);
     m.sheet.rotation.set(0,0,PI*flip);
     const peels=[glazing ? ramp(t,.04,.4) : 0,glazing ? ramp(t,.6,.96) : 0,
@@ -290,7 +293,7 @@ window.makeCutieView = function (canvas, labels) {
     const spread=cutting ? 1-ramp(t,.28,.86) : 0;
     m.back.position.set(-90-97*spread,backY,-65);
     m.foam.position.set(-90+97*spread,foamY,-65);
-    // Keep the detached leg clear of the hinge as the back fades into step 17.
+    // Keep the detached leg clear of the hinge as the back fades into step 18.
     m.leg.visible=m.back.visible && !cutting;
     // The small lip opens once on this modified hinge. The plate stays fixed.
     m.lip.rotation.set(separating ? 0 : planning ? -.22*ramp(t,.33,.46) : -.22,0,0);

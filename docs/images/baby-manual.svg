@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="1184" viewBox="0 0 900 1184"
+     font-family="Helvetica, Arial, sans-serif" font-weight="bold" fill="#fff5d6">
+  <title>Baby Mk I — Owners’ Workshop Manual</title>
+  <desc>A cutaway pram reveals gears, suspension and a milk bottle fuel tank under a smiling baby.</desc>
+  <rect width="900" height="1184" fill="#14546a"/>
+
+  <!-- Model, age range and variants -->
+  <g fill="none" stroke="#fff5d6" stroke-width="6">
+    <rect x="28" y="28" width="667" height="306"/>
+    <rect x="28" y="352" width="844" height="87"/>
+  </g>
+  <text x="43" y="207" font-size="228" letter-spacing="-12"
+        textLength="525" lengthAdjust="spacingAndGlyphs">BABY</text>
+  <text x="573" y="207" font-size="50" letter-spacing="-2">Mk I</text>
+  <text x="56" y="264" font-size="49" letter-spacing="-1">0 to 12 months</text>
+  <text x="56" y="312" font-size="44" letter-spacing="-1">All milk-powered models</text>
+  <text x="47" y="418" font-size="67" letter-spacing="-2"
+        textLength="806" lengthAdjust="spacingAndGlyphs">Owners’ Workshop Manual</text>
+
+  <!-- A rubber duck in a sprocket, the fictional imprint -->
+  <g transform="translate(713 25)">
+    <rect width="162" height="312" fill="#ffca45"/>
+    <path fill="#ce3622" d="M0 0h162v56H0zM0 240h162v72H0z"/>
+    <text x="81" y="42" text-anchor="middle" font-size="37" letter-spacing="-1">WAAH!</text>
+    <g transform="translate(81 147)" fill="#172d35">
+      <path id="tooth" d="M-10 -69h20l3 18h-26zM-10 69h20l3 -18h-26z"/>
+      <use xlink:href="#tooth" transform="rotate(30)"/>
+      <use xlink:href="#tooth" transform="rotate(60)"/>
+      <use xlink:href="#tooth" transform="rotate(90)"/>
+      <use xlink:href="#tooth" transform="rotate(120)"/>
+      <use xlink:href="#tooth" transform="rotate(150)"/>
+      <circle r="58"/>
+      <circle r="47" fill="#fff5d6"/>
+      <path d="M-36 -5Q-21 5 -4 0C-17 -15 -8 -33 8 -33C19 -33 25 -24 25 -15L39 -10 24 -5C41 24 10 32 -10 28Q-35 25 -36 -5Z"/>
+      <circle cx="14" cy="-20" r="3" fill="#fff5d6"/>
+      <path d="M-25 7Q-10 15 5 8Q-4 24 -25 7" fill="#fff5d6"/>
+    </g>
+    <text x="81" y="293" text-anchor="middle" font-size="49">001</text>
+  </g>
+
+  <!-- The packer embeds this plate so the book works offline in WebGL. -->
+  <rect x="25" y="456" width="850" height="659" fill="#fff6df"/>
+  <image xlink:href="pram-cutaway.jpg" x="49" y="468" width="802" height="635"
+         style="mix-blend-mode:multiply"/>
+  <text x="450" y="1166" text-anchor="middle" font-size="40"
+        letter-spacing=".6">Naps, nappies &amp; unexplained noises</text>
+</svg>

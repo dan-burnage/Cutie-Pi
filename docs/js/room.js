@@ -103,13 +103,15 @@ window.makeCutieRoom = function (T) {
     linear(c,0,h*.5,0,h,[[0,'#78573800'],[1,'#704a3036']]);
     c.fillRect(0,0,w,h);grain(c,w,h,10);
   });
-  mesh(root,new T.PlaneGeometry(2400,2100),basic(0xffffff,{map:plaster}),-815,650,-480);
+  // The wide tablet view sees the left end of the skirting and floor.
+  const wallX=-815, wallWidth=2400;
+  mesh(root,new T.PlaneGeometry(wallWidth,2100),basic(0xffffff,{map:plaster}),wallX,650,-480);
   const side=mesh(root,new T.PlaneGeometry(1700,2100),basic(0xcbbaa6),385,650,370);
   side.rotation.y=-PI/2;
   const trim=finish(0xf8ecd7);
-  block(root,trim,-565,-347,-470,1900,91,20,3);
+  block(root,trim,wallX,-347,-470,wallWidth,91,20,3);
   block(root,trim,375,-347,370,20,91,1700,3);
-  block(root,trim,-565,-300,-470,1900,9,25,3);
+  block(root,trim,wallX,-300,-470,wallWidth,9,25,3);
   block(root,trim,375,-300,370,25,9,1700,3);
 
   // Fabric folds have actual depth so the silhouette changes on orbit.
@@ -151,7 +153,7 @@ window.makeCutieRoom = function (T) {
     }
     grain(c,w,h,17);
   });
-  horizontal(root,finish(0xbc967e,{map:oak}),-300,-390,265,2250,1500);
+  horizontal(root,finish(0xbc967e,{map:oak}),wallX,-390,265,wallWidth,1500);
   const table=place(root,new T.Group());
   const edge=finish(0xa87148,{shininess:19});
   lathe(table,edge,[[0,-26],[236,-26],[241,-25],[244,-22],[246,-17],[246,-6],[245,-3],[242,-.5],[240,0]],160);
@@ -171,12 +173,18 @@ window.makeCutieRoom = function (T) {
   book.rotation.y=.31;
   const width=143,depth=188,thickness=10.8,stock=.34,fold=.76;
   const jacket=texture(990,1184,(c,w,h)=>{
-    c.fillStyle='#ac294d'; c.fillRect(0,0,w,h);
+    c.fillStyle='#14546a'; c.fillRect(0,0,w,h);
     c.drawImage(window.cutieArt.book,90,0,900,h);
-    c.save(); c.translate(43,46); c.rotate(PI/2);
-    c.fillStyle='#fff6e8'; c.font='bold 32px Arial';
-    c.fillText('The Official Raspberry Pi Handbook',0,11);
-    c.fillText('2026',985,11); c.restore();
+    c.save(); c.translate(45,0); c.rotate(PI/2);
+    c.fillStyle='#ce3622'; c.fillRect(0,-45,115,90);
+    c.fillStyle='#ffca45'; c.fillRect(115,-45,14,90);
+    c.fillStyle='#fff5d6'; c.font='bold 42px Arial';
+    c.fillText('001',22,15);
+    c.fillText('BABY Mk I',164,15);
+    c.font='bold 36px Arial';
+    c.fillText('Owners’ Workshop Manual',419,13);
+    c.fillStyle='#ffca45'; c.font='bold 26px Arial';
+    c.fillText('0–12 MONTHS',980,10); c.restore();
     // Score next to the spine where the front cover flexes.
     linear(c,118,0,132,0,[[0,'#34132100'],[.43,'#48272b33'],[.58,'#fffbf8a3'],[1,'#fffefa00']]);
     c.fillRect(118,0,14,h);

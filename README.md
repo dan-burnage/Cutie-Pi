@@ -50,7 +50,7 @@ The parts above include two male hammer headers but no installation jig. Pimoron
 
 ## Fitting the hardware
 
-The [connection guide](docs/index.html#join) shows how the Pi Zero 2 W plugs directly into the Inky. Set the spare female connector and standoffs aside. Scroll through [step 04b](docs/index.html#secure) to see the two screws beside the pin row turn in sequence. The animation assumes both holes are supported. Only fit screws if the Pi rests flush on both brass inserts and Pimoroni has confirmed the correct screws for your assembly. Otherwise leave them out.
+The [connection guide](docs/index.html#join) shows how the Pi Zero 2 W plugs directly into the Inky. Set the spare female connector and standoffs aside. Scroll through [step 05](docs/index.html#secure) to see the two screws beside the pin row turn in sequence. The animation assumes both holes are supported. Only fit screws if the Pi rests flush on both brass inserts and Pimoroni has confirmed the correct screws for your assembly. Otherwise leave them out.
 
 For this Zero 2 W build, use the straight micro USB supply in the **middle socket marked USB**. Leave the corner PWR socket empty and use Wi-Fi for setup. [Use only one source of power](https://forums.raspberrypi.com/viewtopic.php?t=365038). Test a photo, [shut down the Pi](docs/index.html#shutdown) and disconnect the power before handling the frame.
 
@@ -60,17 +60,17 @@ After shutdown, check the [Inky’s red tab](docs/index.html#screen-film). Only 
 
 ## 3D illustrations
 
-[Parts](docs/js/parts.js) builds the geometry in millimetres. [Viewer](docs/js/viewer.js) assembles each view and [manual](docs/js/manual.js) connects it to the instructions. The 40 pin holes, hammer header and socket share a 2.54 mm grid. [Room](docs/js/room.js) places the assembled frame on the coffee table at the start and in [step 17b](docs/index.html#finished). Drag the scene or focus it and use the arrow keys to look around. Choose **Start building** to see the kit. The screen shows the shipping containers during setup and a baby portrait as the finished example.
+[Parts](docs/js/parts.js) builds the geometry in millimetres. [Viewer](docs/js/viewer.js) assembles each view and [manual](docs/js/manual.js) connects it to the instructions. The 40 pin holes, hammer header and socket share a 2.54 mm grid. [Room](docs/js/room.js) places the assembled frame on the coffee table at the start and in [step 19](docs/index.html#finished). Drag the scene or focus it and use the arrow keys to look around. Choose **Start building** to see the kit. The screen shows the shipping containers during setup and a baby portrait as the finished example.
 
-The hardware reference photos stay outside the site. The guide includes compressed copies of the baby illustration and the cover of *The Official Raspberry Pi Handbook 2026* in `docs/js/artwork.js` and in the rendered views. Check permission to share both before publishing.
+The hardware reference photos stay outside the site. The coffee table book is a fictional *Baby Mk I* workshop manual with a [cutaway pram illustration](docs/images/pram-cutaway.jpg). The guide embeds the cover and baby portrait in `docs/js/artwork.js` and the rendered views. Check permission to share the portrait before publishing.
 
-The model illustrates orientation. Heights, screw lengths, layer thicknesses, the stand, the foam openings and cable bends are estimates. Check the real assembly before cutting or fastening. Scroll to fit the pins in step 03 and the screws in 04b. Steps 06–08 follow the microSD card through a full-size SD adapter, an example laptop and the Pi before the power lead connects. The laptop shows a generic desktop. In step 13, the Inky shows the sample picture and the phone previews the baby photo. Scroll to **Update Now** in step 14 to see the photo refresh. Step 15 covers shutdown. Step 16 shows the optional screen peel and the stand sliding off its hinge. In step 17 the IKEA front turns over, loses both films and drops into the frame. Scroll back up to reverse the sequence. The only animation control is the final assembly slider. Scroll again to return to the matching instruction. The screw animation illustrates the order of fitting. The number of turns and the insert heights are illustrative.
+The model illustrates orientation. Heights, screw lengths, layer thicknesses, the stand, the foam openings and cable bends are estimates. Check the real assembly before cutting or fastening. Scroll to fit the pins in step 03 and the screws in step 05. Steps 07–09 follow the microSD card through a full-size SD adapter, an example laptop and the Pi before the power lead connects. The laptop shows a generic desktop. In step 14, the Inky shows the sample picture and the phone previews the baby photo. Scroll to **Update Now** in step 15 to see the photo refresh. Step 16 covers shutdown. Step 17 shows the optional screen peel and the stand sliding off its hinge. In step 18 the IKEA front turns over, loses both films and drops into the frame. Scroll back up to reverse the sequence. The only animation control is the final assembly slider. Scroll again to return to the matching instruction. The screw animation illustrates the order of fitting. The number of turns and the insert heights are illustrative.
 
 The site serves a local [Three.js bundle](docs/js/vendor/three.min.js) with its [MIT licence](docs/js/vendor/three.LICENSE.txt). WebGL 2 is optional. The guide also includes static views generated from the same geometry. No build step is needed to read or publish the guide.
 
 ### Rebuilding the illustrations
 
-To change the artwork, run `node scripts/pack-artwork.cjs path/to/baby.png path/to/handbook.avif` with FFmpeg installed. Use a landscape portrait with a 5∶3 aspect ratio and a front-on view of the book cover. The script embeds both textures so they also work when you open the guide from disk.
+Edit the [book cover](docs/images/baby-manual.svg) and run `node scripts/pack-artwork.cjs` from the repository root. This embeds the pram illustration and retains the current portrait so the guide works offline. The spine lettering is in [room.js](docs/js/room.js). To replace the portrait too, install FFmpeg and run `node scripts/pack-artwork.cjs path/to/baby.png` with a landscape image in a 5∶3 aspect ratio.
 
 To update the stills after changing the artwork or the model, run [render-parts.cjs](scripts/render-parts.cjs) from the repository root with Playwright and its Chromium browser installed. Set `CHROMIUM` if using a specific local Chromium executable. The script blocks external requests and writes to `docs/images/models/`.
 
@@ -113,3 +113,15 @@ cp node_modules/three/LICENSE docs/js/vendor/three.LICENSE.txt
 - [Cadrephoto](https://github.com/ozh/cadrephoto/) is mentioned only as a later way to email photos. It is written for this screen and this size of IKEA frame. It is not part of the build.
 
 Screen refresh is not a fixed 12 seconds. Panels made from April 2026 use a longer refresh. The guide says to wait about half a minute.
+
+## Inspiration and references
+
+Grokbot planned this beginner’s kit around [InkyPi by fatihak](https://github.com/fatihak/InkyPi), the main inspiration for Cutie-Pi. InkyPi is the free software that lets you send photos from your phone. It’s licensed under [GPL-3.0](https://github.com/fatihak/InkyPi/blob/main/LICENSE). The original InkyPi build inspired us to use an IKEA RÖDALM frame and cut an opening in the back.
+
+- [InkyPi community creations](https://github.com/fatihak/InkyPi/blob/main/docs/community.md) show other ways to fit the screen, including RÖDALM surrounds and stands.
+- [Pimoroni’s fitting guide](https://learn.pimoroni.com/article/getting-started-with-inky-impression) explains how to connect the Pi, protect the glass and identify the brown film over the screw holes.
+- [Pimoroni’s Inky Impression specifications](https://shop.pimoroni.com/products/inky-impression) helped match the screen to the Pi Zero 2 W.
+- [E Ink Photo Frames’ DIY guide](https://einkphotoframes.com/guides/diy-e-ink-frame) helped us compare parts and prices for the screen and Pi.
+- [Waveshare’s PhotoPainter guide](https://docs.waveshare.com/ESP32-S3-PhotoPainter/Instructions-For-Use) showed how a ready-made frame compares with a DIY kit.
+
+Page designed by [Gradient](https://gradient.agency/).

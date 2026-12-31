@@ -849,8 +849,8 @@ window.makeCutieParts = function (T) {
       box(p,ivory,x,10,31.6,6.3,4,10,.37);
       box(p,solder,x,10,41.6,6.28,3.98,8.96,.51);
     }
-    // Cable leaves the side face under the two lower pins, not the face opposite them.
-    tube(p,ivory,[[0,23.2,6.5],[1,31,3],[8,40,-1],[20,38,2],[16,26,5],[4,20,3],[-8,24,1]],1.58);
+    // Cable leaves the lower face under the pins and trails off the picture.
+    tube(p,ivory,[[0,24.4,1.2],[1,34,-1.5],[4,46,-6],[8,60,-11],[12,78,-16]],1.58);
     return bake(p);
   }
   const art=pictures();
